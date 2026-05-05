@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>June REIM — Asset Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#C00207;--r-l:#FDF0F0;--r-m:rgba(192,2,7,.1);
+  --n:#1A1A1A;--n2:#2D2D2D;
+  --c:#FAF9F6;--c2:#F2F0EC;--c3:#E8E5DF;--c4:#D4D0C8;
+  --g3:#9B9890;--g4:#6B6862;
+  --wh:#FFFFFF;
+  --gr:#1D9E75;--gr-l:#EAF7F2;
+  --am:#C17F24;--am-l:#FEF3E2;
+  --bl:#2563EB;--bl-l:#EFF6FF;
+  --vl:#6D28D9;--vl-l:#F5F3FF;
+  --fn:'DM Sans',sans-serif;--fp:'Playfair Display',serif;--fm:'DM Mono',monospace;
+  --rad:10px;--radl:16px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --sh2:0 4px 24px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fn);background:var(--c);color:var(--n);min-height:100vh;font-size:14px}
+
+/* LOGIN */
+#login{position:fixed;inset:0;background:var(--wh);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-wrap{width:380px;padding:48px 40px;border:1px solid var(--c3);border-radius:20px;background:var(--wh)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.login-badge{width:38px;height:38px;background:var(--r);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px}
+.login-brand{font-family:var(--fp);font-size:18px;color:var(--n)}
+.login-brand small{display:block;font-family:var(--fn);font-size:11px;color:var(--g3);font-weight:400}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.fl label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--g3)}
+.fl input,.fl select{padding:9px 12px;border:1px solid var(--c3);border-radius:8px;font-family:var(--fn);font-size:13px;color:var(--n);background:var(--c);outline:none;transition:border .15s}
+.fl input:focus,.fl select:focus{border-color:var(--r);background:white}
+.login-btn{width:100%;padding:11px;background:var(--r);border:none;border-radius:8px;color:white;font-family:var(--fp);font-size:14px;cursor:pointer;margin-top:4px;transition:opacity .15s}
+.login-btn:hover{opacity:.88}
+
+/* TOPBAR */
+#app{display:none;min-height:100vh;flex-direction:column}
+.topbar{height:56px;background:var(--wh);border-bottom:1px solid var(--c3);display:flex;align-items:center;gap:0;padding:0 20px;position:sticky;top:0;z-index:200}
+.tb-logo{display:flex;align-items:center;gap:8px;margin-right:24px;flex-shrink:0}
+.tb-badge{width:28px;height:28px;background:var(--r);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.tb-brand{font-family:var(--fp);font-size:15px;color:var(--n)}
+.tb-nav{display:flex;gap:0;flex:1;overflow-x:auto}
+.tb-nav::-webkit-scrollbar{display:none}
+.tnav{padding:5px 14px;border-radius:6px;border:none;background:none;font-family:var(--fn);font-size:12.5px;color:var(--g3);cursor:pointer;white-space:nowrap;transition:all .15s}
+.tnav:hover{color:var(--n);background:var(--c2)}
+.tnav.on{color:var(--r);background:var(--r-l);font-weight:500}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
+.tb-user{font-size:11px;color:var(--g4);padding:4px 10px;border-radius:20px;border:1px solid var(--c3);background:var(--c)}
+.tb-logout{background:none;border:none;color:var(--g3);font-size:12px;cursor:pointer;padding:4px}
+.tb-logout:hover{color:var(--n)}
+
+/* PAGE */
+.page{display:none;min-height:calc(100vh - 56px)}
+.page.on{display:block}
+.pi{max-width:1200px;margin:0 auto;padding:24px 20px}
+
+/* SECTIONS */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ptitle{font-family:var(--fp);font-size:20px;color:var(--n)}
+.row{display:flex;gap:16px;margin-bottom:16px}
+.col{flex:1;min-width:0}
+
+/* CARDS */
+.card{background:var(--wh);border:1px solid var(--c3);border-radius:var(--radl);padding:18px 20px;box-shadow:var(--sh)}
+.card-t{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--g3);margin-bottom:12px;font-weight:500}
+
+/* KPI */
+.kpi-grid{display:grid;gap:12px;margin-bottom:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.kpi{background:var(--wh);border:1px solid var(--c3);border-radius:var(--radl);padding:16px 18px;cursor:pointer;transition:all .15s;box-shadow:var(--sh)}
+.kpi:hover{border-color:var(--r);box-shadow:var(--sh2)}
+.kpi-l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--g3);margin-bottom:6px}
+.kpi-v{font-family:var(--fp);font-size:26px;color:var(--n);line-height:1}
+.kpi-v.gr{color:var(--gr)}.kpi-v.am{color:var(--am)}.kpi-v.rd{color:var(--r)}
+.kpi-v sub{font-family:var(--fn);font-size:12px;color:var(--g3);font-weight:300;margin-left:2px}
+.kpi-s{font-size:11px;margin-top:4px;color:var(--g3)}
+.kpi-s.ok{color:var(--gr)}.kpi-s.w{color:var(--am)}.kpi-s.a{color:var(--r)}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;white-space:nowrap}
+.bv{background:var(--gr-l);color:#0A6B4A}.bw{background:var(--am-l);color:#7A4F0A}.br{background:var(--r-l);color:#7a0003}.bb{background:var(--bl-l);color:var(--bl)}.bvl{background:var(--vl-l);color:var(--vl)}.bg{background:var(--c2);color:var(--g4)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;color:var(--g3);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border-bottom:1px solid var(--c3)}
+.tbl td{padding:10px;border-bottom:1px solid var(--c2);vertical-align:middle;color:var(--n)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--c);cursor:pointer}
+.mono{font-family:var(--fm);font-size:10px}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:8px;border:none;font-family:var(--fn);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;font-weight:500}
+.btn:hover{opacity:.85}
+.btn-r{background:var(--r);color:white}
+.btn-ghost{background:none;color:var(--g4);border:1px solid var(--c3)}
+.btn-ghost:hover{border-color:var(--n);color:var(--n)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fg label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--g3)}
+.fg input,.fg select,.fg textarea{padding:8px 11px;border:1px solid var(--c3);border-radius:8px;font-family:var(--fn);font-size:13px;color:var(--n);background:white;outline:none;transition:border .15s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--r)}
+.fg textarea{resize:vertical;min-height:70px}
+.fg-row{display:grid;gap:10px}
+.fg-row.c2{grid-template-columns:1fr 1fr}
+.fg-row.c3{grid-template-columns:1fr 1fr 1fr}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:800;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.modal-bg.on{display:flex}
+.modal{background:white;border-radius:20px;padding:28px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-family:var(--fp);font-size:18px}
+.modal-x{background:none;border:none;font-size:18px;cursor:pointer;color:var(--g3);line-height:1}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--c3)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;padding:3px;background:var(--c2);border-radius:10px;margin-bottom:16px}
+.tab-btn{padding:6px 14px;border-radius:8px;border:none;background:none;font-family:var(--fn);font-size:12px;color:var(--g3);cursor:pointer;transition:all .15s}
+.tab-btn.on{background:white;color:var(--n);font-weight:500;box-shadow:var(--sh)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+
+/* ALERTS / TODOS */
+.alert-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--c2)}
+.alert-row:last-child{border-bottom:none}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.dot.r{background:var(--r)}.dot.a{background:var(--am)}.dot.g{background:var(--gr)}.dot.b{background:var(--bl)}
+.alert-body{flex:1}
+.alert-main{font-size:12px;font-weight:500;color:var(--n)}
+.alert-sub{font-size:10px;color:var(--g3);margin-top:1px}
+.alert-tag{font-size:9px;padding:2px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+.tag-r{background:var(--r-l);color:#7a0003}
+.tag-a{background:var(--am-l);color:#7A4F0A}
+.tag-g{background:var(--gr-l);color:#0A6B4A}
+.tag-b{background:var(--bl-l);color:var(--bl)}
+
+/* DETAIL PANEL */
+.dp{position:fixed;right:0;top:56px;bottom:0;width:400px;background:white;border-left:1px solid var(--c3);z-index:300;overflow-y:auto;transform:translateX(100%);transition:transform .25s ease}
+.dp.on{transform:translateX(0)}
+.dp-h{padding:18px 22px;border-bottom:1px solid var(--c2);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1}
+.dp-title{font-family:var(--fp);font-size:16px}
+.dp-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--g3)}
+.dp-body{padding:18px 22px}
+.dp-sec{margin-bottom:18px}
+.dp-sec-t{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--g3);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--c2)}
+.dp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--c2)}
+.dp-row:last-child{border-bottom:none}
+.dp-k{font-size:11px;color:var(--g3)}.dp-v{font-size:12px;color:var(--n);font-weight:500;text-align:right;max-width:65%;word-break:break-word}
+
+/* BATTERY */
+.battery{display:flex;align-items:center;gap:6px;margin-top:8px}
+.bat-outer{width:44px;height:20px;border:1.5px solid var(--g3);border-radius:3px;padding:2px;position:relative;flex-shrink:0}
+.bat-outer::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:3px;height:7px;background:var(--g3);border-radius:0 2px 2px 0}
+.bat-fill{height:100%;border-radius:1px;transition:width .4s}
+.bat-lbl{font-size:10px;color:var(--g4)}
+
+/* GANTT */
+.gantt-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.gantt-lbl{font-size:11px;color:var(--g4);width:140px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt-track{flex:1;height:16px;background:var(--c2);border-radius:3px;overflow:hidden;cursor:pointer}
+.gantt-fill{height:100%;display:flex;align-items:center;padding:0 6px;font-size:9px;font-weight:500;white-space:nowrap;border-radius:3px}
+.gantt-pct{font-size:10px;color:var(--g3);width:28px;text-align:right;flex-shrink:0}
+
+/* ACTIF CARDS */
+.actif-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.actif-card{background:white;border:1px solid var(--c3);border-radius:var(--radl);overflow:hidden;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.actif-card:hover{border-color:var(--r);box-shadow:var(--sh2);transform:translateY(-1px)}
+.ac-top{padding:16px 18px 12px;border-bottom:1px solid var(--c2)}
+.ac-emoji{font-size:28px;margin-bottom:8px}
+.ac-name{font-family:var(--fp);font-size:14px;margin-bottom:2px}
+.ac-sub{font-size:11px;color:var(--g3)}
+.ac-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 18px}
+.acm{text-align:center;padding:6px 4px;background:var(--c);border-radius:6px}
+.acm-v{font-family:var(--fp);font-size:15px;color:var(--n)}
+.acm-l{font-size:9px;color:var(--g3);text-transform:uppercase;margin-top:1px}
+.ac-foot{padding:0 18px 14px;display:flex;gap:4px;flex-wrap:wrap}
+
+/* LOT LIST */
+.lot-item{background:white;border:1px solid var(--c3);border-radius:10px;padding:12px 16px;margin-bottom:8px;cursor:pointer;transition:border .15s}
+.lot-item:hover{border-color:var(--r)}
+.lot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lot-num{font-family:var(--fp);font-size:14px;color:var(--r)}
+.lot-type{font-size:11px;color:var(--g4);margin-left:8px}
+.lot-meta-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.lm{font-size:10px}
+.lm-l{color:var(--g3);margin-bottom:1px}
+.lm-v{color:var(--n);font-weight:500;word-break:break-all}
+
+/* DPE badge */
+.dpe{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-size:11px;font-weight:700;color:white}
+.dpe-A{background:#00A651}.dpe-B{background:#50B748}.dpe-C{background:#A8CE38}.dpe-D{background:#FFF100;color:#333}.dpe-E{background:#F7A600}.dpe-F{background:#EE3124}.dpe-G{background:#9B1B1B}
+
+/* INSPECTION */
+.insp-types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.insp-type{padding:5px 12px;border-radius:20px;border:1px solid var(--c3);font-size:11px;cursor:pointer;transition:all .15s;background:white;color:var(--g4)}
+.insp-type.on{background:var(--r);color:white;border-color:var(--r)}
+
+/* MESURE TOOLTIP */
+.mesure-item{position:relative;display:flex;flex-direction:column;gap:3px}
+.mesure-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--g3);display:flex;align-items:center;gap:4px}
+.mesure-info{width:14px;height:14px;border-radius:50%;background:var(--c3);display:inline-flex;align-items:center;justify-content:center;font-size:9px;cursor:help;flex-shrink:0}
+.mesure-tooltip{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:100;background:var(--n);color:white;padding:8px 10px;border-radius:8px;font-size:11px;width:220px;line-height:1.4;box-shadow:var(--sh2)}
+.mesure-item:hover .mesure-tooltip{display:block}
+.mesure-input{padding:8px 10px;border:1px solid var(--c3);border-radius:8px;font-family:var(--fm);font-size:13px;background:white;outline:none;width:100%;transition:border .15s}
+.mesure-input:focus{border-color:var(--r)}
+.mesure-unit{font-size:10px;color:var(--g3);margin-top:2px}
+
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--c3);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:border .15s}
+.upload-zone:hover{border-color:var(--r)}
+
+/* SCORE ESG */
+.esg-score-ring{width:80px;height:80px;position:relative;display:inline-block}
+.esg-score-ring svg{transform:rotate(-90deg)}
+.esg-score-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.esg-score-num{font-family:var(--fp);font-size:22px;color:var(--n)}
+.esg-score-lbl{font-size:8px;text-transform:uppercase;color:var(--g3);letter-spacing:.06em}
+
+/* SUIVI FINANCIER */
+.fin-bar{height:10px;border-radius:5px;background:var(--c2);overflow:hidden;display:flex;margin-bottom:4px}
+.fin-bar-seg{height:100%}
+
+/* AO ALERT */
+.ao-alert{background:var(--am-l);border:1px solid #F3C46A;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:11px;color:#7A4F0A;margin-bottom:8px}
+
+/* MOBILE */
+@media(max-width:768px){
+  .kpi-grid.g4{grid-template-columns:repeat(2,1fr)}
+  .actif-grid{grid-template-columns:1fr}
+  .fg-row.c2,.fg-row.c3{grid-template-columns:1fr}
+  .dp{width:100%}
+  .lot-meta-grid{grid-template-columns:repeat(2,1fr)}
+  .row{flex-direction:column}
+  .g3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <img src="data:image/png;base64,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" style="height:48px;object-fit:contain;display:block">
+      <div class="login-brand">June REIM <small>Asset Management Platform</small></div>
+    </div>
+    <div class="fl"><label>Email</label><input type="email" id="l-email" value="nakashi@junereim.fr"/></div>
+    <div class="fl"><label>Profil</label>
+      <select id="l-profil">
+        <option value="admin">Nakashi — Admin</option>
+        <option value="dirigeant">Dirigeant (lecture)</option>
+        <option value="asset">Asset Manager</option>
+        <option value="tech">Technicien terrain</option>
+      </select>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Accéder à la plateforme →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-logo"><img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAC2AQ0DASIAAhEBAxEB/8QAHAABAQADAAMBAAAAAAAAAAAAAAYEBQcCAwgB/8QAUBAAAQMCAgQHCwYLBQkAAAAAAQACAwQRBQYHCBIhExYxNVF0shQiMjdBU1RhkZLSNnWBgrHBFSNCRFJxhKGztMMkc5XR8SUzVmJjcpPh8P/EABsBAQABBQEAAAAAAAAAAAAAAAAEAQIFBgcD/8QAOREAAgEDAAUJBwMDBQAAAAAAAAECAwQRBQYSITETFDM1QVFxctEWMlJTYYGRNKHBFTZCIkRzg/H/2gAMAwEAAhEDEQA/APjJERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBFucDy/PitI6oinjja2Qss4G/ID96z+JlX6ZB7Co87ujB7MpbzNW+ruk7mlGrSpNxfB5XqS6Ko4mVfpkHsKcTKv0yD2FW89ofEe/srpf5D/ACvUl0VRxMq/TIPYU4mVfpkHsKc9ofEPZXS/yH+V6kuiqOJlX6ZB7CnEyr9Mg9hTntD4h7K6X+Q/yvUl0VRxMq/TIPYU4mVfpkHsKc9ofEPZXS/yH+V6kuiqOJlX6ZB7CnEyr9Mg9hTntD4h7K6X+Q/yvUl0VRxMq/TIPYU4mVfpkHsKc9ofEPZXS/yH+V6kuiqOJlX6ZB7CnEyr9Mg9hTntD4h7K6X+Q/yvUl0WfjmGSYVVtp5ZGSOdGH3bycpH3LAUiE1NbUeBhLi3qW1WVKqsSXFBERXHiEREAREQBERAEREAREQBERAEREBd6PeZZusO7LVSKb0e8yzdYd2WqkWsXnTy8TvmrXVVDyhERRjOBERAEREAREQBERAEREAREQEJpC56h6u3tOU2qTSFz1D1dvacptbPZ9BHwOCazda1/MERFJMEEREAREQBERAEREAREQBERAEREBd6PeZZusO7LVSKb0e8yzdYd2WqkWsXnTy8TvmrXVVDyhERRjOBERAEREAREQBERAEREAREQEJpC56h6u3tOU2qTSFz1D1dvacptbPZ9BHwOCazda1/MERFJMEEREAREQBERAEREAREQBERAEREBd6PeZZusO7LVSKb0e8yzdYd2WqkWsXnTy8TvmrXVVDyhERRjOBERAEREAREQBERAEREAREQEJpC56h6u3tOU2qTSFz1D1dvacptbPZ9BHwOCazda1/MERFJMEEREAREQBERAEREAREQBERAEREBd6PeZZusO7LVSKb0e8yzdYd2WqkWsXnTy8TvmrXVVDyhERRjOBERAEREAREQBERAEREAREQEJpC56h6u3tOU2qTSFz1D1dvacptbPZ9BHwOCazda1/MERFJMEEREAREQBERAEREAREQBERAEREBd6PeZZusO7LVSKb0e8yzdYd2WqopJ5KWqiqYhEZIntkaJYmyMJBuNpjgWuHSHAg8hBC1i86eXid71bz/SaGPhPWi+m9VavwHPMmLYNmnJ2UKurooWT09QzAaaKSRpc4P29loZuvGBstG697laTWhxmgylnWmy1lTK2T8PibRR1M84y/SyzOkc6QbH4xjmhuyGHc29/Lbcr3arkuV2txGjrDN6Qej+Re2t/FYxjOc4/g+f0S5JJPKfVZFDNmQREQBERAEREAREQBERAQmkLnqHq7e05TapNIXPUPV29pym1s9n0EfA4JrN1rX8wREUkwQREQBERAEREAREQBERAEREAREQF3o95lm6w7stVIpvR7zLN1h3ZaqRaxedPLxO+atdVUPKfQGo/wDL3HPmv+qxTut947KzqVN2SqLUf+XuOfNf9Vindb7x2VnUqbslSn+hXiYGn/dc/J/CJfCdE2kTFcNp8Sw7K9VU0lTE2WGVkkdnNcAQfC6CFoc25Yx7KeJR4bmLDZcPq5IROyKQtJMZc5oduJ8rXD6FfapddU0enHCYKd+xHXQVNPUC3hsEL5APfjYfoW912vG1hvzDD/HqF4cjB27qrOU8GWWlLunpiNhVUXGUdpNJp9u7i+453lvRlnvMeDw4vgmXKmuoZi4RzRvZYlri08rr8oK1eb8pZjyjVQUuY8Kmw6adhkiZIWkuaDYncT5VXasM0kGnPLronlpkfNG+x8JphkuD0jkP6wFd68fy0y983SfxEVCErd1VnKKVNLXVHTELCai4TTeUmmuO7i12cf2RxDLGXMezPiAoMv4RWYlUEtDm08RcGBxADnnkY258JxAHlK9+Yso5jy/mZuWcVwqWPGHcGGUkTmzPeX+AG8GXAk33Ab13jU9zzmTEc1HKFfiUbsEo8IkdR0kdJDEGSNkj77aYwOcbOeSSTckk3O9eGsRn6bJOlPExlXD4KfMdTTU/D41URNlfTxhotFAxwLRcDvnOBvtEWGyHK9W1J0eUcmRqmnb+OlHYxoxe7K3v7NvCwu9Yb7Fk5vJoJ0rspHVRyjKY2x8IQ2spy+1r7mCTaJ/5bX8lrrnVVBPS1UtLVQyQVEL3RyxSNLXscDYtcDvBBBBBX0Lqx6V854ppNpstZgxipxeixRtQWict2oJQwy7Yds7WzaNzdgENG1cDdvmdcPCKDCtMZloYuCdiWGw1tQByGUvkjJA8lxE0npJJ8qtqUKbo8rTb443nrY6Xvo6S5hfRjlx2ouOcffL+j/BxxdBwXQppRxfDo6+jyjVCCS+x3RPFTvPr2JHtcB0G2/lCttWLJ8RwLMGkyfCPw1VYGyRuDUDWueZaxkfCX2Ggku76MNO+xcTa7Wkc8zFlPStmTFpsXzBlbN+J18xJfNPhc7iASTstGxZrQSbNaAByABWRoJQU5JvPcSa2lp1bqdvbyjHYxly3732JJx4drz9MGPnbRvnfJdNFVZly/UUVNKdlsweyaMO6HOjc4NJ8gJBNjbkUmvuPV8kzNj+iyqwbSNhdeZ4ppKMtxSmkZJVUzmNIL+E3vN3PbtdDRffcn4+0m5adk7SBjWWi57o6GqLYHPeHOdC4B8RcQANoscwmwG+6uubZU4KpHg+88NCaeneXFWzuEuUh2x91rvWc/Tt7TkWkLnqHq7e05T0cUkpIjje8j9EXVDpC56h6u3tOU4CQbjcVm7PoInKtZuta/mPb3JVejTe4V4yQzRAGSKRgPIXNIW2zI5zRAGuIB2rgHl5F44DUSSySU0rjJGWXs7fbkFv1b1M2VnBgNp4yade4UtSRcU8xH/YV+4hE2Cslib4IO71DlWyy1+cfV+9UjHLwVbwsms7kqvRpvcK/JKeeNu1JDIxvS5pAXqWQyoe2lkgeXFjwCy/kIP8Aqqbiu89ccE8jdqOGR46WtJC/X088Yu+GRo6S0hZGCEjE4gCRe4Pr3FMb5zl+r2Qq4WMlM78Ho7lqvRpvcK9K3GB1Ahg2XeC+YN/USD/kFh4tTimrHNaLMd3zfV6kcd2QnvwYa9kcE0rdqOGR4va7WkrwAJNgLkqhpwKfDp4oyNuFh2nD9O1z93sSMciTwT8jHxu2ZGOYehwsV4oitLgiIgLvR7zLN1h3ZaqRTej3mWbrDuy1fR2j3V/xDOOjKPN9JmGOKqqYp30uH9ybXCOjc5jWmUvAbtOZy2IAIPqWuV6U6txNQWTt2iNI22j9DW9S5lsppLt47+7wNtqP/L3HPmv+qxTWtzLHJpvxFjHhzoqSmY8D8k8HtW9hB+lVeo/S1HHPMNSYXtihw9sUjiLbD3SAhp6D3jvYVyfTPmSjzfpUzBmLDx/Y6qpayndc/jI4o2xNk3gEbQjDrEXG1Zek3izS72Q7ek6ms9WpHhGC/dLBQarHj5y3+1fysypddrxtYb8ww/x6hSmrHU09Jp0y1LVTxwRukniDpHBoL308jGN3+VznNaB5SQF0LXXy3jcmcMOzRDh9RNhLcKZTS1MUbnNheyaQ/jCBZgPCssTym4HIqU03Zyx3+hdeTjT1nouTxmnj75luOdatPjxyz/fS/wAGRX+vH8tMvfN0n8RanVuyLjlFpDy/mfG4fwNQ8O9lG2taY5q6QwONoYz3zmhrtov8GwNiTuVprmZTx/Gscy1X4HguJYoO554JRR0kk3BkOY5u1sg2vtG3TsnoXpTpyVnJY7fQi3t5QlrNQkprCi03ndn/AFdpD6mXjfk+a5+1GsDW68d2IdUpuwtlqXRPk0uVD2WIjwiZ7t/k4SIfaQsTXDppYNNM8sjbNqcPp5Y/W0BzPtYVZ/svuSMr2p/6zV6rHj5y5+1fysyo9drxvYd8wQfzFQpzVY8fOXP2r+VmVNrtxSt0sYXOYniJ+BRMa8tOy5zZ5yQD5SA5tx6x0qkP0UvH0L7v+6KP/H/MjpWjCkqTqczvweorKHEO4MQqY5qF7mTmWOaUt2S3vrng2t3b7bl8yDSBn63y7zV/jNR8a+g9SzO1CcKrci11U2OtbUOq8PbJJ/vo3NHCRsFrXaW7dr3Ie4gWa4qe0uauGYYMw1GI5CghxDC6qXbbQmZkMtIXXJaC8ta6MGwab7QBAINi4+1WM6lCE6XYsPBjrCvaWOlbq30gktuW1FySxh7+L/8ANzXE49x/z9/x3mr/ABmo+NaPE6+vxSulr8Ur6uvrJrcJUVUzpZH2AaLucSTYADf5AF1jLGgbNEVS/Fc/RMy3lmhidVYhVPnjklMTBdzWMjLjtG1rkbr3AcbNPOc9Y9xnzhimOth7ngqpz3NBsNZwFO0BkMdm7hsxtY3d0KDUhVUM1G/Bm12VxY1Lhws4xeFvlHGF3LK453t792Pqcq0hc9Q9Xb2nKbVJpC56h6u3tOU2s/Z9BHwOO6zda1/Mb/HI4JDAJqjgfCt3hdfkXqkDMHivHEZZJN3CO3Aer/1+9fmZfzf633LxwuWOrpjQVG8gXjcTv/1H2Ke/efea6vdNVI5z3ue43c4kk+tbfLX5x9X71q6mCSnmdFKLOHsI6Qtplr84+r96sh7xdP3TC/2Z01nsavzEeBvB3PtcHwW7a5fCN7/SsRe2CJ8xdvOxG0ucegKmc7i7GDIwTnOH63ZKY3znN9XshME5zh+t2SmN85zfV7IVf8Cn+R6281v/AL5vZK2NV/b8IbUDfLF4X3/5rXNB/Bbz/wBZvZKycBqBHUmB57yXkv8Apf8A33JHuZR956MNa1r31UguyAbVul35I9v2LOw1zn4VWvcbudtEnpOysbFWspmto4jcbRkf+s8g+gLIwkE4RV2HKHAe6ro7ngo96yadEReR6BERAXej3mWbrDuy1dw0V6a836PsMOD0TaPEsK4ThGU1aHkwXuXCJzXDZDibkEOF94AJcT885Wx+jwrD5Keoinc90peDG0EWsB5SOhbbjjhnmKz3G/EsHWpXEa8p00zrWjdI6GraJpWt5OLwt6fYzsuctLmZMwUuJ0VFh+CZbpcWe92JDB6PgZa8E3tPKSXP5XXts7W2+4IdZc9G5TnHHDPMVnuN+JOOOGeYrPcb8Sj1KFzUeZRZl7TTGgrOOzRqxS+/7viVFLUT0lVFVUs8tPUQvEkUsTy18bwbhzSN4IIuCF2ii1ndJFNRRQSUeXKyRjQ11RPSSh8h/ScGStbc+oAepfN/HHDPMVnuN+JOOOGeYrPcb8SupUrql7iaPK+0jq9fpc5nGWOHE65HpSzVLpOpdIGKTx4liVK95p4Jbinha5pbwbGA960B3kNyd5JJJPuz5pi0hZzE0GJY6+ioJQWuoMNBp4S0s2XNcQS97XC5LXucN53Ablx3jjhnmKz3G/EnHHDPMVnuN+JV5O7w1h7yxXure3Ge1DMVhfRHbMkaY8fyZRsp8vZeypSyCFsUlT+D3cPMAALveHgm9rkcl99l4520w47nKlljx7LuUqmd8BgZWfg090wtO1bYkLyRYuJA5L77LivHHDPMVnuN+JOOOGeYrPcb8Scnd7Ozh4Led6ucry23Hb78vJ2TIGljG8j0zGYBgOWY6kRmJ9bLQOdUyNJuQ54eDa4G4WG4dCz836bsy5tohS5hy/lKvDGubDJLhrnSQbVrmNxfdpOy3k5bC91wzjjhnmKz3G/EnHHDPMVnuN+JFC7UdlJ4E7vVudbl5Tjt9+XkqKOoqaOqhq6Somp6mF4kimieWPjeDcOa4bwQd4IXZsJ1mtJFFRR01TBgOJvYHXqKmke2V5JJF+De1m64G5o3Dp3r5x444Z5is9xvxJxxwzzFZ7jfiVKdK6pe4mj1vtI6vX6SuJxljh3/AJOwaTdLmdtINOyjxusp6XDmhpdQUEbooZHA3Dn7TnOceTcXbI2QQAd6g1N8ccM8xWe434k444Z5is9xvxK2pb3NR5kmz2tNM6Cs6fJUKsYx+hqNIXPUPV29pyn4ZBG7aMTHnybVyFss04nBiuIR1FOyRrGxBhEgAN7k+QnpWpWdtYuFKKfE5Jp+vTuNI1qtJ5i3uZmVGIS1DQ2aKF4HJuIt+9YjHOY4OabOBuD0FfiKQ22YdLBmVGIS1DdmaKF4HJdpuPpulPiEtO0thihYDy7iSf3rDRNp8RhGX3cfRaX/AMQX5LXSvp3QCOFjHG5DGWWKibTGEZFJVupjtRRx7drbRBJ+1KqqdUOL5Iots/lAEH7VjomXjAwuJlNrXtpzTiGERHeW2O/6brHDi2QPZ3pBuLeReKJkYPOaV0szpX73ONysqDEpoI+DhjiY297WP+awkRNoNJnlI4PdtBjWept7LxRFQqEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB//9k=" style="height:36px;object-fit:contain;display:block"></div>
+    <div class="tb-nav">
+      <button class="tnav on" onclick="nav('home',this)">Dashboard</button>
+      <button class="tnav" onclick="nav('actifs',this)">Actifs</button>
+      <button class="tnav" onclick="nav('lots',this)">Lots</button>
+      <button class="tnav" onclick="nav('travaux',this)">Travaux</button>
+      <button class="tnav" onclick="nav('financier',this)">Financier</button>
+      <button class="tnav" onclick="nav('inspection',this)">Inspection</button>
+    </div>
+    <div class="tb-right"><span class="tb-user" id="tb-user">—</span><button class="btn btn-ghost btn-sm" onclick="exportJSON()" style="font-size:10px;padding:4px 8px" title="Sauvegarder les données">💾 Sauv.</button>
+      <button class="btn btn-ghost btn-sm" onclick="importJSON()" style="font-size:10px;padding:4px 8px" title="Restaurer les données">📂 Rest.</button>
+      <input type="file" id="import-file" style="display:none" accept=".json" onchange="handleImport(event)">
+      <button class="tb-logout" onclick="doLogout()">✕</button></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page on" id="page-home">
+    <div class="pi">
+      <div class="ph">
+        <div><div id="h-greet" style="font-family:var(--fp);font-size:22px"></div><div id="h-date" style="font-size:11px;color:var(--g3);margin-top:2px"></div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="nav('inspection',null)">+ Inspection</button>
+          <button class="btn btn-r btn-sm" onclick="openModal('m-add-actif')">+ Actif</button>
+        </div>
+      </div>
+      <div class="kpi-grid g4">
+        <div class="kpi" onclick="nav('actifs',null)"><div class="kpi-l">Actifs</div><div class="kpi-v" id="kh-actifs">—</div><div class="kpi-s" id="kh-actifs-s"></div></div>
+        <div class="kpi" onclick="nav('lots',null)"><div class="kpi-l">Occupation</div><div class="kpi-v am" id="kh-occ">—</div><div class="kpi-s w" id="kh-occ-s"></div></div>
+        <div class="kpi" onclick="nav('financier',null)"><div class="kpi-l">Engagé TTC</div><div class="kpi-v" id="kh-fin">—</div><div class="kpi-s" id="kh-fin-s"></div></div>
+        <div class="kpi" onclick="nav('financier',null)"><div class="kpi-l">À payer / valider</div><div class="kpi-v rd" id="kh-apay">—</div><div class="kpi-s a" id="kh-apay-s"></div></div>
+      </div>
+      <div class="row">
+        <div class="col" style="flex:2">
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:14px 18px 0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Carte portefeuille</div>
+            <div id="map-home" style="height:260px;position:relative;background:#f0ece4;margin-top:10px"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card" style="height:320px;overflow-y:auto">
+            <div class="card-t">Alertes & échéances</div>
+            <div id="home-alerts"></div>
+          </div>
+        </div>
+      </div>
+      <!-- CALENDRIER -->
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="card-t" style="margin-bottom:0">Calendrier & échéances</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select id="cal-filter-actif" onchange="renderCalendrier()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--c3);font-size:11px;background:white">
+              <option value="">Tous les actifs</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('m-add-event')">+ Événement</button>
+            <button class="btn btn-ghost btn-sm" style="font-size:10px;color:var(--g3)" title="Connexion Outlook à venir">📅 Outlook</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div id="cal-mini"></div>
+          <div id="cal-events" style="max-height:240px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <div class="card">
+            <div class="card-t">Suivi financier par actif</div>
+            <div id="home-fin-actif"></div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div class="card-t">Mes tâches <button class="btn btn-ghost btn-sm" style="float:right;margin-top:-2px" onclick="openModal('m-add-todo')">+</button></div>
+            <div id="todo-list" style="max-height:240px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIFS -->
+  <div class="page" id="page-actifs">
+    <div class="pi">
+      <div class="ph"><div class="ptitle">Portefeuille actifs</div>
+        <button class="btn btn-r" onclick="openModal('m-add-actif')">+ Actif</button>
+      </div>
+      <div class="actif-grid" id="actifs-grid"></div>
+    </div>
+  </div>
+
+  <!-- LOTS -->
+  <div class="page" id="page-lots">
+    <div class="pi">
+      <div class="ph">
+        <div class="ptitle">Lots immobiliers</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="filter-actif" onchange="renderLots()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;width:200px;background:white">
+            <option value="">Tous les actifs</option>
+          </select>
+          <select id="filter-statut" onchange="renderLots()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white">
+            <option value="">Tous statuts</option>
+            <option>Occupé</option><option>Vacant</option><option>En rénovation</option><option>En litige</option>
+          </select>
+          <button class="btn btn-r btn-sm" onclick="openModal('m-add-lot')">+ Lot</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--g3);margin-bottom:10px" id="lots-count"></div>
+      <div id="lots-list"></div>
+    </div>
+  </div>
+
+  <!-- TRAVAUX -->
+  <div class="page" id="page-travaux">
+    <div class="pi">
+      <div class="ph"><div class="ptitle">Base Travaux</div></div>
+      <div class="tabs">
+        <button class="tab-btn on" onclick="switchTab('tv','taches',this)">Tâches</button>
+        <button class="tab-btn" onclick="switchTab('tv','planning',this)">Planning</button>
+        <button class="tab-btn" onclick="switchTab('tv','docs',this)">Documents</button>
+      </div>
+      <div class="tab-pane on" id="tv-tab-taches">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <select id="tv-filter-actif" onchange="renderTaches()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white">
+            <option value="">Tous les actifs</option>
+          </select>
+        </div>
+        <div id="taches-list"></div>
+      </div>
+      <div class="tab-pane" id="tv-tab-planning">
+        <div class="card">
+          <div class="card-t">Planning travaux — échéances</div>
+          <div id="planning-gantt"></div>
+        </div>
+      </div>
+      <div class="tab-pane" id="tv-tab-docs">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div class="card-t" style="margin-bottom:0">Documents chantier</div>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('doc-upload').click()">+ Importer</button>
+            <input type="file" id="doc-upload" style="display:none" multiple onchange="handleDocUpload(event)">
+          </div>
+          <div id="docs-list">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid var(--c2);margin-bottom:6px">
+              <span style="font-size:20px">📄</span>
+              <div><div style="font-size:12px;font-weight:500">Base_Travaux_Notion_export.pdf</div><div style="font-size:10px;color:var(--g3)">Importé depuis Notion · 5 mai 2026</div></div>
+            </div>
+          </div>
+          <div class="upload-zone" onclick="document.getElementById('doc-upload').click()">
+            <div style="font-size:24px;margin-bottom:6px">📎</div>
+            <div style="font-size:12px;color:var(--g3)">Glisser ou cliquer — PDF, Word, Excel, images</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINANCIER -->
+  <div class="page" id="page-financier">
+    <div class="pi">
+      <div class="ph">
+        <div class="ptitle">Suivi financier</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="exportExcel()">↓ Export</button>
+          <button class="btn btn-r" onclick="openModal('m-add-facture')">+ Facture / Devis</button>
+        </div>
+      </div>
+      <div class="kpi-grid g4" id="fin-kpis"></div>
+      <div class="tabs">
+        <button class="tab-btn on" onclick="switchTab('fn','devis',this)">Devis & marchés</button>
+        <button class="tab-btn" onclick="switchTab('fn','intervenants',this)">Intervenants</button>
+        <button class="tab-btn" onclick="switchTab('fn','ao',this)">Appels d'offres</button>
+      </div>
+      <div class="tab-pane on" id="fn-tab-devis">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <select id="fn-filter-actif" onchange="renderDevis()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white;width:200px">
+            <option value="">Tous les actifs</option>
+          </select>
+          <select id="fn-filter-statut" onchange="renderDevis()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white">
+            <option value="">Tous statuts</option>
+            <option>Payé</option><option>Transmis en facturation</option><option>A payer</option><option>Annulé</option>
+          </select>
+        </div>
+        <div class="card"><table class="tbl"><thead><tr><th>Actif</th><th>Lot</th><th>Entreprise</th><th>HT</th><th>TTC engagé</th><th>Avct.</th><th>Payé</th><th>À payer</th><th>Statut</th><th>Date</th><th></th></tr></thead><tbody id="devis-tbody"></tbody></table></div>
+      </div>
+      <div class="tab-pane" id="fn-tab-intervenants">
+        <div class="card"><table class="tbl"><thead><tr><th>Entreprise</th><th>Nb contrats</th><th>Total HT engagé</th><th>Actifs concernés</th><th>Seuil AO</th></tr></thead><tbody id="int-tbody"></tbody></table></div>
+      </div>
+      <div class="tab-pane" id="fn-tab-ao">
+        <div id="ao-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSPECTION -->
+  <div class="page" id="page-inspection">
+    <div class="pi">
+      <div class="ph"><div class="ptitle">Inspection terrain</div></div>
+      <div class="tabs">
+        <button class="tab-btn on" onclick="switchTab('ins','saisie',this)">Nouvelle saisie</button>
+        <button class="tab-btn" onclick="switchTab('ins','historique',this)">Historique par lot</button>
+      </div>
+      <div class="tab-pane on" id="ins-tab-saisie">
+        <div class="card">
+          <div class="fg-row c2" style="margin-bottom:12px">
+            <div class="fg"><label>Actif</label><select id="ins-actif" onchange="updateInsLots()"></select></div>
+            <div class="fg"><label>Lot</label><select id="ins-lot"></select></div>
+          </div>
+          <div style="margin-bottom:12px">
+            <div class="card-t">Type de visite</div>
+            <div class="insp-types">
+              <div class="insp-type on" onclick="selectInsType(this,'INVEST')">🔍 INVEST (avant achat)</div>
+              <div class="insp-type" onclick="selectInsType(this,'EDL_ENTREE')">📋 EDL Entrée</div>
+              <div class="insp-type" onclick="selectInsType(this,'TRAVAUX_P1')">🔨 Travaux Phase 1</div>
+              <div class="insp-type" onclick="selectInsType(this,'TRAVAUX_P2')">🔧 Travaux Phase 2</div>
+              <div class="insp-type" onclick="selectInsType(this,'COURTOISIE')">👁 Visite courtoisie</div>
+              <div class="insp-type" onclick="selectInsType(this,'POST_TRAV')">✅ Après travaux</div>
+              <div class="insp-type" onclick="selectInsType(this,'TECHNIQUE')">🛠 Technique ponctuelle</div>
+              <div class="insp-type" onclick="selectInsType(this,'ESG')">🌿 ESG / Diag</div>
+            </div>
+          </div>
+          <div class="fg-row c2" style="margin-bottom:14px">
+            <div class="fg"><label>Intitulé (optionnel)</label><input type="text" id="ins-title" placeholder="ex: Visite suite fuite XXX"/></div>
+            <div class="fg"><label>Date</label><input type="date" id="ins-date"/></div>
+          </div>
+          <div class="card-t">Mesures terrain <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:10px;color:var(--g3)">(survoler le ? pour les instructions)</span></div>
+          <div class="fg-row c3" style="margin-bottom:14px">
+            <div class="mesure-item">
+              <div class="mesure-label">Hygro air <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">📱 BC21 — Trotec<br>Placer l'appareil au centre de la pièce, à 1,5m du sol. Attendre 60s de stabilisation. Lire %HR affiché.<br><em>Normal: 40–60%</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-hygro-air" oninput="checkMesureColor(this,'hygro-air')" placeholder="62"/>
+              <div class="mesure-unit">% HR · BC21</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Temp air <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">📱 BC21 — Trotec<br>Même mesure que l'hygro. Relevé simultané. Vérifier si cohérent avec la saison.<br><em>Normal: 18–22°C</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-temp-air" oninput="checkMesureColor(this,'temp-air')" placeholder="19.5"/>
+              <div class="mesure-unit">°C · BC21</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Hygro matériaux <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">🔧 BM31 — Trotec<br>Appuyer les pointes sur la surface (mur, bois, béton). Résultat en %.<br><em>Bois sec: &lt;18% · Alerte: &gt;25%</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-hygro-mat" oninput="checkMesureColor(this,'hygro-mat')" placeholder="28"/>
+              <div class="mesure-unit">% · BM31 (intrusif)</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Δ Thermique <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">📸 Caméra VEVOR<br>Viser murs/plafonds. Les zones bleues = pont froid. Mesurer l&#39;écart entre zone froide et zone neutre.<br><em>Alerte: &gt;3°C sur pont froid</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-delta-t" oninput="checkMesureColor(this,'delta-t')" placeholder="4.2"/>
+              <div class="mesure-unit">°C · VEVOR thermique</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Résistance élec <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">⚡ PCE-ECT 50<br>Coupure disjoncteur. Brancher sur prise. Mesurer résistance de mise à la terre.<br><em>Norme: &lt;100Ω (ERP: &lt;50Ω)</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-resist" oninput="checkMesureColor(this,'resist')" placeholder="250"/>
+              <div class="mesure-unit">Ω · PCE-ECT50</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Débit ventil. <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">💨 BA16 — Trotec<br>Placer le capteur devant chaque bouche VMC. Lire le débit en m³/h.<br><em>Salle de bain: min 15m³/h · Cuisine: min 45m³/h</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-ventil" oninput="checkMesureColor(this,'ventil')" placeholder="45"/>
+              <div class="mesure-unit">m³/h · BA16</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Acoustique <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">🔊 Trotec SL<br>Fenêtres fermées, bruit extérieur. Mesure 30s. Relevé min/moy/max.<br><em>Logement: &lt;45dB nuit, &lt;55dB jour</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-acoust" oninput="checkMesureColor(this,'acoust')" placeholder="38"/>
+              <div class="mesure-unit">dB</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Éclairage <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">💡 BF06 — Trotec<br>Capteur orienté vers le plafond au centre de la pièce. Lumières allumées.<br><em>Bureau: &gt;500lux · Séjour: &gt;200lux</em></div>
+              </div>
+              <input class="mesure-input" type="number" id="m-lux" oninput="checkMesureColor(this,'lux')" placeholder="180"/>
+              <div class="mesure-unit">lux · BF06</div>
+            </div>
+            <div class="mesure-item">
+              <div class="mesure-label">Vitrage <span class="mesure-info">?</span>
+                <div class="mesure-tooltip">📏 Merlin Lazer Gauge<br>Appuyer sur le vitrage. L&#39;outil détecte chaque couche et affiche l&#39;épaisseur totale et le type (simple/double).<br><em>DV: 4+16+4mm min</em></div>
+              </div>
+              <input class="mesure-input" type="text" id="m-vitrage" placeholder="4+16+4"/>
+              <div class="mesure-unit">mm · Lazer Gauge</div>
+            </div>
+          </div>
+          <div class="card-t">Critères ESG</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px" id="esg-checks">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-dpe"> DPE conforme (A-D)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-led"> Éclairage LED 100%</label>
+            <label style="display:flex;align-items:center;gap=6px;font-size:12px"><input type="checkbox" id="esg-vmc"> VMC fonctionnelle</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-pmr"> Accessibilité PMR</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-isol"> Isolation correcte</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-elec"> Élec conforme C1-C3</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-gaz"> Gaz OK / neutralisé</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-eau"> Compteur eau individualisé</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="esg-tri"> Tri déchets immeuble</label>
+          </div>
+          <div class="fg" style="margin-bottom:12px"><label>Observations / anomalies</label><textarea id="ins-obs" placeholder="Décrire les points d'attention, anomalies constatées, recommandations travaux..." style="height:80px"></textarea></div>
+          <div class="upload-zone" style="margin-bottom:14px" onclick="document.getElementById('ins-photos').click()">
+            <div style="font-size:22px;margin-bottom:4px">📷</div>
+            <div style="font-size:12px;color:var(--g3)">Photos terrain — glisser ou cliquer</div>
+            <input type="file" id="ins-photos" style="display:none" multiple accept="image/*" onchange="handleInsPhotos(event)">
+          </div>
+          <div id="ins-photos-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-r" onclick="saveInspection()">Enregistrer</button>
+            <button class="btn btn-ghost" onclick="saveInspection('draft')">Brouillon</button>
+            <button class="btn btn-ghost" onclick="exportInsReport()">Export PDF</button>
+          </div>
+        </div>
+      </div>
+      <div class="tab-pane" id="ins-tab-historique">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <select id="hist-actif" onchange="renderHistorique()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white;width:200px">
+            <option value="">Tous les actifs</option>
+          </select>
+          <select id="hist-lot" onchange="renderHistorique()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--c3);font-family:var(--fn);font-size:12px;background:white;width:220px">
+            <option value="">Tous les lots</option>
+          </select>
+        </div>
+        <div id="historique-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="m-add-actif"><div class="modal">
+  <div class="modal-h"><div class="modal-title">Nouvel actif</div><button class="modal-x" onclick="closeModal('m-add-actif')">✕</button></div>
+  <div class="fg-row c2">
+    <div class="fg"><label>Nom</label><input type="text" id="na-nom" placeholder="Croix Rousse"/></div>
+    <div class="fg"><label>Ville</label><input type="text" id="na-ville"/></div>
+    <div class="fg"><label>Latitude</label><input type="number" step="0.001" id="na-lat" placeholder="45.770"/></div>
+    <div class="fg"><label>Longitude</label><input type="number" step="0.001" id="na-lng" placeholder="4.830"/></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal('m-add-actif')">Annuler</button><button class="btn btn-r" onclick="addActif()">Créer</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-add-lot"><div class="modal">
+  <div class="modal-h"><div class="modal-title">Nouveau lot</div><button class="modal-x" onclick="closeModal('m-add-lot')">✕</button></div>
+  <div class="fg-row c2">
+    <div class="fg"><label>Actif</label><select id="nl-actif"></select></div>
+    <div class="fg"><label>Numéro / référence</label><input type="text" id="nl-num" placeholder="MTL 8"/></div>
+    <div class="fg"><label>Type</label><select id="nl-type"><option>Résidentiel</option><option>Commercial</option><option>Communs</option></select></div>
+    <div class="fg"><label>Statut</label><select id="nl-statut"><option>Vacant</option><option>Occupé</option><option>En rénovation</option><option>En litige</option></select></div>
+    <div class="fg"><label>Surface m²</label><input type="number" id="nl-surf" placeholder="45"/></div>
+    <div class="fg"><label>DPE</label><select id="nl-dpe"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+    <div class="fg"><label>N° ADEME</label><input type="text" id="nl-ademe" class="mono" placeholder="2571E1234567X"/></div>
+    <div class="fg"><label>PDL (élec)</label><input type="text" id="nl-pdl" class="mono"/></div>
+    <div class="fg"><label>Compteur eau</label><input type="text" id="nl-eau" class="mono"/></div>
+    <div class="fg"><label>Lots annexes</label><input type="text" id="nl-annexes" placeholder="Cave, Terrasse..."/></div>
+    <div class="fg"><label>Occupant</label><input type="text" id="nl-occ"/></div>
+    <div class="fg"><label>Contact</label><input type="text" id="nl-contact"/></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal('m-add-lot')">Annuler</button><button class="btn btn-r" onclick="addLot()">Créer</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-add-facture"><div class="modal">
+  <div class="modal-h"><div class="modal-title">Nouvelle facture / devis</div><button class="modal-x" onclick="closeModal('m-add-facture')">✕</button></div>
+  <div class="fg-row c2">
+    <div class="fg"><label>Actif</label><select id="nf-actif" onchange="updateNfLots()"></select></div>
+    <div class="fg"><label>Lot</label><select id="nf-lot"></select></div>
+    <div class="fg"><label>Entreprise</label><input type="text" id="nf-ent" placeholder="HB Réno"/></div>
+    <div class="fg"><label>Montant HT €</label><input type="number" id="nf-ht" oninput="calcFacTtc()"/></div>
+    <div class="fg"><label>TVA</label><select id="nf-tva" onchange="calcFacTtc()"><option value="0.1">10%</option><option value="0.055">5.5%</option><option value="0.2">20%</option><option value="0">0%</option></select></div>
+    <div class="fg"><label>TTC €</label><input type="number" id="nf-ttc" readonly style="background:var(--c);color:var(--g3)"/></div>
+    <div class="fg"><label>Avancement %</label><input type="number" id="nf-avct" placeholder="100" min="0" max="100"/></div>
+    <div class="fg"><label>Statut</label><select id="nf-statut"><option>A payer</option><option>Transmis en facturation</option><option>Payé</option><option>Annulé</option></select></div>
+    <div class="fg"><label>Date devis</label><input type="date" id="nf-date"/></div>
+    <div class="fg"><label>Commentaire</label><input type="text" id="nf-comment"/></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal('m-add-facture')">Annuler</button><button class="btn btn-r" onclick="addFacture()">Enregistrer</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-add-todo"><div class="modal" style="max-width:420px">
+  <div class="modal-h"><div class="modal-title">Nouvelle tâche</div><button class="modal-x" onclick="closeModal('m-add-todo')">✕</button></div>
+  <div class="fg"><label>Tâche</label><input type="text" id="nt-text"/></div>
+  <div class="fg"><label>Détail</label><input type="text" id="nt-sub"/></div>
+  <div class="fg"><label>Priorité</label><select id="nt-prio"><option value="r">Urgent</option><option value="a">Important</option><option value="b">Planifié</option></select></div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal('m-add-todo')">Annuler</button><button class="btn btn-r" onclick="addTodo()">Ajouter</button></div>
+</div></div>
+
+<div class="modal-bg" id="m-add-event"><div class="modal" style="max-width:480px">
+  <div class="modal-h"><div class="modal-title">Nouvel événement</div><button class="modal-x" onclick="closeModal('m-add-event')">✕</button></div>
+  <div class="fg-row c2">
+    <div class="fg" style="grid-column:1/-1"><label>Titre</label><input type="text" id="ev-titre" placeholder="PV réception LOT 3 — Chalon"/></div>
+    <div class="fg"><label>Actif</label><select id="ev-actif"></select></div>
+    <div class="fg"><label>Lot</label><input type="text" id="ev-lot" placeholder="LOT 3 ou vide"/></div>
+    <div class="fg"><label>Date</label><input type="date" id="ev-date"/></div>
+    <div class="fg"><label>Type</label><select id="ev-type">
+      <option value="chantier">🏗 Chantier</option>
+      <option value="finance">💶 Finance</option>
+      <option value="inspection">🔍 Inspection</option>
+      <option value="rdv">📞 RDV entreprise</option>
+      <option value="gpa">🛡 GPA / Garantie</option>
+      <option value="locatif">🏠 Locatif</option>
+      <option value="travaux">🔧 Travaux</option>
+    </select></div>
+    <div class="fg"><label>Priorité</label><select id="ev-prio"><option value="haute">Haute</option><option value="normale" selected>Normale</option></select></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal('m-add-event')">Annuler</button><button class="btn btn-r" onclick="addEvent()">Créer</button></div>
+</div></div>
+
+<!-- DETAIL PANEL -->
+<div class="dp" id="detail-panel">
+  <div class="dp-h"><div class="dp-title" id="dp-title">—</div><button class="dp-close" onclick="closeDetail()">✕</button></div>
+  <div class="dp-body" id="dp-body"></div>
+</div>
+
+
+<!-- ARCHIVE TOAST -->
+<div id="archive-toast" style="display:none;position:fixed;bottom:24px;right:24px;background:var(--noir,#17212B);color:white;padding:12px 16px;border-radius:12px;font-size:12px;z-index:999;max-width:340px;box-shadow:0 8px 32px rgba(0,0,0,.25);transition:opacity .4s;line-height:1.5"></div>
+
+<script>
+
+const NOTION = {"actifs": [{"id": "Bonne_Haute_Savoie", "nom": "Bonne, Haute Savoie", "ville": "Bonne", "dept": "Haute-Savoie", "lat": 46.183, "lng": 6.358, "emoji": "🏔", "nb_lots": 6, "nb_occ": 3, "nb_vac": 3, "statut": "stabilisé", "budget_ttc": 2606.0, "budget_paye": 1153.0, "ref": "22.178", "fond_code": "JC", "chemin_jo": "2.2 PORTEFEUILLE JC/22.178 BONNE 300 Avenue du Léman", "chemin_amo": "2.8 AMO/22.178 BONNE 300 Avenue du Léman", "adresse_complete": "Bonne 300 Avenue du Léman"}, {"id": "Chalon_sur_Saône", "nom": "Chalon sur Saône", "ville": "Chalon-sur-Saône", "dept": "Saône-et-Loire", "lat": 46.78, "lng": 4.853, "emoji": "🏘", "nb_lots": 19, "nb_occ": 13, "nb_vac": 2, "statut": "travaux", "budget_ttc": 0.0, "budget_paye": 0.0, "ref": "25.154", "fond_code": "JC", "chemin_jo": "2.2 PORTEFEUILLE JC/25.154 CHALON SUR SAONE 11 Rue du Blé", "chemin_amo": "2.8 AMO/25.154 CHALON SUR SAONE 11 Rue du Blé", "adresse_complete": "Chalon-sur-Saône 11 Rue du Blé"}, {"id": "Croix_Rousse", "nom": "Croix Rousse", "ville": "Lyon 4e", "dept": "Rhône", "lat": 45.77, "lng": 4.83, "emoji": "🏙", "nb_lots": 5, "nb_occ": 0, "nb_vac": 5, "statut": "vacant", "budget_ttc": 69199.13, "budget_paye": 28214.61, "ref": "25.012", "fond_code": "JO", "chemin_jo": "2.1 PORTEFEUILLE JO/25.012 LYON 126 Boulevard de la Croix Rousse", "chemin_amo": "2.8 AMO/25.012 LYON 126 Boulevard de la Croix Rousse", "adresse_complete": "Lyon 126 Boulevard de la Croix Rousse"}, {"id": "Gex", "nom": "Gex", "ville": "Gex", "dept": "Ain", "lat": 46.337, "lng": 6.058, "emoji": "🏡", "nb_lots": 15, "nb_occ": 5, "nb_vac": 10, "statut": "stabilisé", "budget_ttc": 3083.72, "budget_paye": 0.0, "ref": "25.064", "fond_code": "JO", "chemin_jo": "2.1 PORTEFEUILLE JO/25.064 GEX 259 à 283 chemin de la Poudrière", "chemin_amo": "2.8 AMO/25.064 GEX 259 à 283 chemin de la Poudrière", "adresse_complete": "Gex 259-283 chemin de la Poudrière"}, {"id": "Montélimar", "nom": "Montélimar", "ville": "Montélimar", "dept": "Drôme", "lat": 44.557, "lng": 4.752, "emoji": "🏠", "nb_lots": 8, "nb_occ": 2, "nb_vac": 6, "statut": "stabilisé", "budget_ttc": 21264.02, "budget_paye": 5671.38, "ref": "22.165", "fond_code": "JC", "chemin_jo": "2.2 PORTEFEUILLE JC/22.165 MONTELIMAR 20 Avenue Saint Lazare", "chemin_amo": "2.8 AMO/22.165 MONTELIMAR 20 Avenue Saint Lazare", "adresse_complete": "Montélimar 20 Avenue Saint Lazare"}, {"id": "Roanne", "nom": "Roanne", "ville": "Roanne", "dept": "Loire", "lat": 46.034, "lng": 4.068, "emoji": "🏢", "nb_lots": 9, "nb_occ": 9, "nb_vac": 0, "statut": "stabilisé", "budget_ttc": 1962.0, "budget_paye": 13943.53, "ref": "24.153", "fond_code": "JC", "chemin_jo": "2.2 PORTEFEUILLE JC/24.153 ROANNE 10 Cours de la République", "chemin_amo": "2.8 AMO/24.153 ROANNE 10 Cours de la République", "adresse_complete": "Roanne 10 Cours de la République"}, {"id": "Saint_Germain_en_Laye", "nom": "Saint Germain en Laye", "ville": "Saint-Germain-en-Laye", "dept": "Yvelines", "lat": 48.899, "lng": 2.094, "emoji": "🏰", "nb_lots": 0, "nb_occ": 0, "nb_vac": 0, "statut": "vacant", "budget_ttc": 29237.85, "budget_paye": 27437.0, "ref": "21.152", "fond_code": "JO", "chemin_jo": "2.1 PORTEFEUILLE JO/21.152 SAINT GERMAIN EN LAYE 22 Rue de la République", "chemin_amo": "2.8 AMO/21.152 SAINT GERMAIN EN LAYE 22 Rue de la République", "adresse_complete": "Saint-Germain-en-Laye 22 Rue de la République"}, {"id": "Dijon", "nom": "Dijon", "ville": "Dijon", "dept": "Côte-d'Or", "lat": 47.322, "lng": 5.041, "emoji": "🏛", "nb_lots": 0, "nb_occ": 0, "nb_vac": 0, "statut": "vacant", "budget_ttc": 0.0, "budget_paye": 0.0, "ref": "23.059", "fond_code": "JC", "chemin_jo": "2.2 PORTEFEUILLE JC/23.059 DIJON 31 Avenue Drapeau", "chemin_amo": "2.8 AMO/23.059 DIJON 31 Avenue Drapeau", "adresse_complete": "Dijon 31 Avenue Drapeau"}], "lots": [{"id": "Montélimar_MTL_Cave", "actif": "Montélimar", "num": "MTL Cave", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "Jean Dupont", "contact": "+33612345678", "email": "jean.dupont@example.com", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Travaux étanchéité, ventil et serrurerie, Vider les caves pour isolation PSE, PH Cave"}, {"id": "Montélimar_MTL_1", "actif": "Montélimar", "num": "MTL 1", "statut": "Occupé", "surface": 28.01, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "Boulangerie Martin", "contact": "+33698765432", "email": "contact@boulangerie-martin.fr", "pdl": "", "eau": "", "annexes": "Cave", "travaux_notes": "Rénovation éléc, menuiserie et ventil"}, {"id": "Montélimar_MTL_2", "actif": "Montélimar", "num": "MTL 2", "statut": "Vacant", "surface": 45.51, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "Tohari", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "Cave", "travaux_notes": "Rénovation élec, ventil, peinture et platrerie"}, {"id": "Montélimar_MTL_3", "actif": "Montélimar", "num": "MTL 3", "statut": "Vacant", "surface": 93.03, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "Terrasse", "travaux_notes": ""}, {"id": "Montélimar_MTL_4", "actif": "Montélimar", "num": "MTL 4", "statut": "Vacant", "surface": 19.03, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "Terrasse", "travaux_notes": ""}, {"id": "Montélimar_MTL_5", "actif": "Montélimar", "num": "MTL 5", "statut": "Vacant", "surface": 76.85, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Montélimar_MTL_6", "actif": "Montélimar", "num": "MTL 6", "statut": "Vacant", "surface": 45.34, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Montélimar_MTL_7", "actif": "Montélimar", "num": "MTL 7", "statut": "Vacant", "surface": 50.99, "type": "Résidentiel", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Roanne_Roanne_Commerce_LOT_1", "actif": "Roanne", "num": "Roanne Commerce LOT 1", "statut": "Occupé", "surface": 36.29, "type": "Commercial", "dpe": "", "ges": "", "ademe": "2442T0403348S", "occupant": "Didier MONAT", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Croix_Rousse_Croix_Rousse_T2_5eme_étage", "actif": "Croix Rousse", "num": "Croix Rousse T2 5eme étage", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Réaménagement intérieur"}, {"id": "Croix_Rousse_Croix_Rousse_T3_5eme", "actif": "Croix Rousse", "num": "Croix Rousse T3 5eme", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Cloisons doublages"}, {"id": "Croix_Rousse_Croix_Rousse_T3_2eme", "actif": "Croix Rousse", "num": "Croix Rousse T3 2eme", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Reamenagement"}, {"id": "Croix_Rousse_Croix_Rousse_T2_3eme", "actif": "Croix Rousse", "num": "Croix Rousse T2 3eme", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Réaménagement intérieur"}, {"id": "Roanne_Roanne_1er_LOT_4_Porte_droite_T4", "actif": "Roanne", "num": "Roanne 1er LOT 4 Porte droite T4", "statut": "Occupé", "surface": 100.68, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2542E0550157R", "occupant": "Yu JUANG", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Tableau élec trop haut, Câble sous tension non protégé, Câble apparent sans gaine, Entrée : Porte bois écaillée C3, plinthes, fenêtres\nDégagement : Plinthes\nSdB : 2 Portes C2\nCuisine : Porte écaillée "}, {"id": "Roanne_Roanne_1er_LOT_6_Porte_de_Gauche_T3", "actif": "Roanne", "num": "Roanne 1er LOT 6 Porte de Gauche T3", "statut": "Occupé", "surface": 88.34, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2542E0549303V", "occupant": "Claude BERTHAUD\nJean Claude THERESIN", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Tableau élec trop haut, Electricité de la Sdb?, Câble dénudé apparent, Un matériel électrique vétuste, Un matériel énectrique inadapté à l’usage, Conducteur non gainé, Entrée : Porte Bois\nSéjour :  Po"}, {"id": "Roanne_Roanne_2ème_LOT_7_Porte_de_Gauche_T4", "actif": "Roanne", "num": "Roanne 2ème LOT 7 Porte de Gauche T4", "statut": "Occupé", "surface": 90.44, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2442E0380653G", "occupant": "Bruce MIOKO et Mme MOSCA", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Install élec SdB non conforme, Câble élec dénudé, et Câble non protégé, Entrée : Porte + plinthes (S.O.)\nSéjour : Garde corps C3, Volets + Plinthes\nSalon : Garde corps C3, Volets + Portes, Plinthes\nDé"}, {"id": "Roanne_Roanne_3ème_LOT_8_Porte_de_droite_T4", "actif": "Roanne", "num": "Roanne 3ème LOT 8 Porte de droite T4", "statut": "Occupé", "surface": 99.7, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2442E0393413A", "occupant": "Anne Françoise CHANARD non c’est M. DEGOUTTE", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Tableau élec trop haut, Install élec non conforme, Câble dénudé, Matériel vétuste, Equipement non adapté à l’usage et Câble non gainé, Entrée et dégagement : Porte + Plinthe (S.O.)\nSalle d’eau : Porte"}, {"id": "Roanne_Roanne_2ème_LOT_24_Droite_T4", "actif": "Roanne", "num": "Roanne 2ème LOT 24 Droite T4", "statut": "Occupé", "surface": 97.2, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2442E0380157E", "occupant": "Stéphanie BOSLAND —> Madame CHANARD", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Install élec SdB non conforme, Câble dénudé, et Câble sans gaine, Entrée : Porte bois face extérieure  (S.O.)\nChambre 2 : Garde corps, Volets\nSéjour : Tous les garde corps, volets\nRangements : Porte p"}, {"id": "Roanne_Roanne_3ème_LOT_25_Porte_de_gauche_T4", "actif": "Roanne", "num": "Roanne 3ème LOT 25 Porte de gauche T4", "statut": "Occupé", "surface": 94.25, "type": "Résidentiel", "dpe": "D", "ges": "D", "ademe": "2442E0393459U", "occupant": "Alhassan JAOUAHIR\nGina LASSALLE", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Install élec SdB non conforme (volume 1), Câble dénudé, et Câble non gainé, Séjour double : Tous les garde corps + 2 Portes et plinthes (S.O.)\nChambre 1 face : Porte (S.O.), Inondation, Vanne thermost"}, {"id": "Roanne_Roanne_Immeuble", "actif": "Roanne", "num": "Roanne Immeuble", "statut": "Occupé", "surface": 5667.36, "type": "Résidentiel", "dpe": "E", "ges": "E", "ademe": "2442E0396049K", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Entrée : Porte, Plinthe + Crémaillère et garde corps (S.O.)\nSAS Arrière : Plinthe, Palier R+1 : Escalier garde corps, Plinthe et soubassement, volets (S.O.), Palier R+2 : Volets + Escalier garde corps"}, {"id": "Chalon_sur_Saône_Chalon_LOT_20", "actif": "Chalon sur Saône", "num": "Chalon LOT 20", "statut": "En rénovation", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "C", "ademe": "2271E1493411R", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Section conducteurs non conformes, douilles vétustes, protection 30 mA partiel ?, , emplacement / type éclairage volume baingoire, Pas de gaz, obstruer le robinet de la cuisine, Remplacer carreau fenê"}, {"id": "Chalon_sur_Saône_Chalon_LOT_30", "actif": "Chalon sur Saône", "num": "Chalon LOT 30", "statut": "En litige", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "B", "ademe": "2571E3150606B", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Section conducteurs non conformes, emplacement / type éclairage volume baingoire, Pas de gaz, obstruer les robinets, et anticiper VMC"}, {"id": "Chalon_sur_Saône_Chalon_LOT_40", "actif": "Chalon sur Saône", "num": "Chalon LOT 40", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "B", "ademe": "2571E3121156J", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Sans titre"}, {"id": "Chalon_sur_Saône_Chalon_LOT_50", "actif": "Chalon sur Saône", "num": "Chalon LOT 50", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "C", "ademe": "2371E3299528T", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Disjoncteur de coupure non adapté, (et checker sections)"}, {"id": "Chalon_sur_Saône_Chalon_LOT_60", "actif": "Chalon sur Saône", "num": "Chalon LOT 60", "statut": "En rénovation", "surface": 0.0, "type": "Résidentiel", "dpe": "G", "ges": "C", "ademe": "2571E0819100T", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Plinthe bois séjour C1 , Allège de fenêtre 1 et 2 écaillé (C3), 1 circuit au moins non raccordé à la terre, section conducteur disjoncteur / tableau, volumes baignoire / lampe ?, DCL / fils non protég"}, {"id": "Chalon_sur_Saône_Chalon_LOT_70", "actif": "Chalon sur Saône", "num": "Chalon LOT 70", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "B", "ademe": "2471E0508704K", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Cuisine Séjour, garde-corps 1 et 2 C3 + embrasure fenêtre 1 et 2 (tapisserie) C1"}, {"id": "Chalon_sur_Saône_Chalon_LOT_80", "actif": "Chalon sur Saône", "num": "Chalon LOT 80", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "F", "ges": "C", "ademe": "2571E0822444J", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Séjour : Garde corps 1 et 2 C3, Dégagement : Peinture basse  C1, Porte 2 et cadre C1, Salle d’eau / WC / Porte bois et cadre C1, Constatations diverses RAS"}, {"id": "Chalon_sur_Saône_Chalon_LOT_90", "actif": "Chalon sur Saône", "num": "Chalon LOT 90", "statut": "En rénovation", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "C", "ademe": "2271E1493872K", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Séjour : Fenêtre intérieure et cadre fenêtre partie basse C1, Fenêtre coté extérieur et cadre partie basse C3, Volet C1 (à coté passage vers extérieur), 1 prise non raccordée à la terre, volumes douch"}, {"id": "Chalon_sur_Saône_Chalon_LOT_100", "actif": "Chalon sur Saône", "num": "Chalon LOT 100", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "B", "ademe": "2571E3120354N", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Douilles lumères vétustes, terre non vérifiée"}, {"id": "Chalon_sur_Saône_Chalon_LOT_110", "actif": "Chalon sur Saône", "num": "Chalon LOT 110", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "C", "ademe": "2471E3175625H", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Embrasure fenêtre 1, 2, 3 papier peint C1,  Papier peint Mur séjour C1, Peinture mur cuisine C1, Cuisine Porte embrasure coté E C1, Sections conducteurs disjoncteur abonné, section conducteur dans le "}, {"id": "Chalon_sur_Saône_Chalon_LOT_120", "actif": "Chalon sur Saône", "num": "Chalon LOT 120", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "B", "ademe": "2571E3107010H", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Volumes sdb et douilles DCL vêtuste + conducteurs non protégés"}, {"id": "Chalon_sur_Saône_Chalon_LOT_130", "actif": "Chalon sur Saône", "num": "Chalon LOT 130", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "C", "ademe": "2571E3190066T", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Douille de chantier non adapté DCL et conducteurs non protégés lampes"}, {"id": "Chalon_sur_Saône_Chalon_LOT_140", "actif": "Chalon sur Saône", "num": "Chalon LOT 140", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "B", "ademe": "2571E3079206X", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Sans titre"}, {"id": "Chalon_sur_Saône_Chalon_LOT_150", "actif": "Chalon sur Saône", "num": "Chalon LOT 150", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "C", "ademe": "2471E2188417T", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Volume sdb non respecte ?, Bouchonner conduit gaz"}, {"id": "Chalon_sur_Saône_Chalon_LOT_160", "actif": "Chalon sur Saône", "num": "Chalon LOT 160", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "D", "ges": "A", "ademe": "2371E1525999C", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Sans titre"}, {"id": "Chalon_sur_Saône_Chalon_LOT_170", "actif": "Chalon sur Saône", "num": "Chalon LOT 170", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "C", "ademe": "2571E3150481G", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Sans titre"}, {"id": "Chalon_sur_Saône_Chalon_LOT_180", "actif": "Chalon sur Saône", "num": "Chalon LOT 180", "statut": "Occupé", "surface": 0.0, "type": "Résidentiel", "dpe": "E", "ges": "E", "ademe": "2271E2597286K", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Ventilation insuffisante VMC"}, {"id": "Chalon_sur_Saône_Chalon_Communs", "actif": "Chalon sur Saône", "num": "Chalon Communs", "statut": "Vacant", "surface": 0.0, "type": "Communs", "dpe": "D", "ges": "C", "ademe": "2571E3205721W", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "RDC, R+1, R+2 Escalier : Allège fenêtre bois peinture C3, et balustre escalier R+4 : C1, Peinture porte communs en option"}, {"id": "Chalon_sur_Saône_Chalon_Commerce", "actif": "Chalon sur Saône", "num": "Chalon Commerce", "statut": "Vacant", "surface": 0.0, "type": "Commercial", "dpe": "C", "ges": "A", "ademe": "2571T3070670E", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Roanne_Roanne_Commerce_LOT_3", "actif": "Roanne", "num": "Roanne Commerce LOT 3", "statut": "Occupé", "surface": 83.05, "type": "Commercial", "dpe": "", "ges": "", "ademe": "2442T0403328Y", "occupant": "PLANET MULTIMEDIA", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "_Lot_à_rénover_ancien", "actif": "", "num": "Lot à rénover ancien", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Chiffrer des travaux sur le lot vacant"}, {"id": "Bonne_Haute_Savoie_Bonne_RDC_Gauche_LOT_1", "actif": "Bonne, Haute Savoie", "num": "Bonne RDC Gauche LOT 1", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Aucune, élec traité"}, {"id": "Bonne_Haute_Savoie_Bonne_RDC_Face_LOT_2", "actif": "Bonne, Haute Savoie", "num": "Bonne RDC Face LOT 2", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "Gauttofray", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Remplacer les bouches défectueuses VMC + extracteur ; portes à détalonner, remplacer ls câbles pendouillants"}, {"id": "Bonne_Haute_Savoie_Bonne_RDC_Droit_LOT_6", "actif": "Bonne, Haute Savoie", "num": "Bonne RDC Droit LOT 6", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Lumière non classe 2 dans SDB, passer sur du LED 24v"}, {"id": "Bonne_Haute_Savoie_Bonne_R+1_Gauche_LOT_3_(diag)", "actif": "Bonne, Haute Savoie", "num": "Bonne R+1 Gauche LOT 3 (diag)", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Remplacer différentiel fonction Test non fonctionnelle, Remplacer poignée porte cylindre par poignée sans cylindre"}, {"id": "Bonne_Haute_Savoie_Bonne_R+1_Face_(LOT_4)", "actif": "Bonne, Haute Savoie", "num": "Bonne R+1 Face (LOT 4)", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "Demailly", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Aucune, élec OK"}, {"id": "Bonne_Haute_Savoie_Bonne_R+2_whole_LOT_5", "actif": "Bonne, Haute Savoie", "num": "Bonne R+2 whole LOT 5", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Valider devis menuiseries, nettoyage karcher et parquet"}, {"id": "Gex_D103_adresse_259_RDC_Droite", "actif": "Gex", "num": "D103, adresse 259 RDC Droite", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19510998447772", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_D212_adresse_263_-_R+1_Face", "actif": "Gex", "num": "D212, adresse 263 - R+1 Face", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19509840705350", "eau": "", "annexes": "", "travaux_notes": "Travaux de peinture, Travaux sur salle de bain proposé"}, {"id": "Gex_D211_adresse_263_-_R+1_Gauche", "actif": "Gex", "num": "D211, adresse 263 - R+1 Gauche", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19509551269728", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_F202_adresse_275_-_RDC_Droite", "actif": "Gex", "num": "F202, adresse 275 - RDC Droite", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19563820445456", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_F_communs_adresse_275", "actif": "Gex", "num": "F communs, adresse 275", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "1956526723409", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_F211_adresse_275_R+1_Gauche", "actif": "Gex", "num": "F211, adresse 275 R+1 Gauche", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19564109881064", "eau": "", "annexes": "", "travaux_notes": "VMC Moteur à remplacer, et infiltrations eau toiture"}, {"id": "Gex_E001_adresse_267_-_RDC_Droit", "actif": "Gex", "num": "E001, adresse 267 - RDC Droit", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19507525220581", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_E_adresse_267_-_Communs", "actif": "Gex", "num": "E, adresse 267 - Communs", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19533284988910", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_F212_adresse_275_-_R+1_Droite", "actif": "Gex", "num": "F212, adresse 275 - R+1 Droite", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "VMC Moteur à remplacer, et infiltrations eau toiture"}, {"id": "Gex_F101_adresse_269_-_RDC_Droit", "actif": "Gex", "num": "F101, adresse 269 - RDC Droit", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Quelques traces de fissures structurelles, Humidité dans la chambre dû à EP mal gérées, Grillages ne tiennent pas bien et palissade, VMC aspire mal ou pas ? Check moteur"}, {"id": "Gex_F1_adresse_269_-_Communs", "actif": "Gex", "num": "F1, adresse 269 - Communs", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19564833470047", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_F2_adresse_273_-_Communs", "actif": "Gex", "num": "F2, adresse 273 - Communs", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19565122905654", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "Gex_G1_adresse_277_-_Droite", "actif": "Gex", "num": "G1, adresse 277 - Droite", "statut": "Occupé", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Tuile desemboitée"}, {"id": "Gex_D201_adresse_265_-_RDC_Gauche", "actif": "Gex", "num": "D201, adresse 265 - RDC Gauche", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19508682962988", "eau": "", "annexes": "", "travaux_notes": "Peinture priorité parquet et carrelage"}, {"id": "Gex_D112_adresse_259_-_R+1_Gauche", "actif": "Gex", "num": "D112, adresse 259 - R+1 Gauche", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "19511577318904", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "_SGL_RDC_Droit", "actif": "", "num": "SGL RDC Droit", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Vérifier canalisation WC lot Demazel"}, {"id": "_Saône_Valley_-_Kyosque", "actif": "", "num": "Saône Valley - Kyosque", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Consultation entreprise pour aménagement des abords, kiosque et menuiserie intérieures"}, {"id": "Croix_Rousse_Croix_Rousse_T2_1er", "actif": "Croix Rousse", "num": "Croix Rousse T2 1er", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": "Réaménagement intérieur"}, {"id": "_SGL_Communs", "actif": "", "num": "SGL Communs", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "_MTL_Communs", "actif": "", "num": "MTL Communs", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}, {"id": "_Bonne_Communs", "actif": "", "num": "Bonne Communs", "statut": "Vacant", "surface": 0.0, "type": "", "dpe": "", "ges": "", "ademe": "", "occupant": "", "contact": "", "email": "", "pdl": "", "eau": "", "annexes": "", "travaux_notes": ""}], "factures": [{"id": "FAC_001", "actif": "Croix Rousse", "lot": "Croix Rousse T2 5eme étage", "entreprise": "HB Réno", "ht": 15000.0, "ttc": 16500.0, "avct_pct": "30", "avct_eur": 4950.0, "paye": 4500.0, "a_payer": 450.0, "statut": "Payé", "tva": "10%", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_002", "actif": "Croix Rousse", "lot": "Croix Rousse T3 2eme", "entreprise": "DA Rénovations", "ht": 15595.8, "ttc": 17155.38, "avct_pct": "90", "avct_eur": 15439.84, "paye": 7719.92, "a_payer": 7719.92, "statut": "Transmis en facturation", "tva": "10%", "date": "31 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_003", "actif": "Croix Rousse", "lot": "Croix Rousse T2 3eme", "entreprise": "DA Rénovations", "ht": 17039.0, "ttc": 18742.9, "avct_pct": "90", "avct_eur": 16868.61, "paye": 8434.31, "a_payer": 8434.3, "statut": "Transmis en facturation", "tva": "10%", "date": "31 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_004", "actif": "Croix Rousse", "lot": "Croix Rousse T2 1er", "entreprise": "DA Rénovations", "ht": 15273.5, "ttc": 16800.85, "avct_pct": "90", "avct_eur": 15120.77, "paye": 7560.38, "a_payer": 7560.39, "statut": "Transmis en facturation", "tva": "10%", "date": "31 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_005", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "SARL Poulain", "ht": 16000.0, "ttc": 17600.0, "avct_pct": "100", "avct_eur": 17600.0, "paye": 17600.0, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "17 décembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_006", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "SARL Monnet", "ht": 6850.0, "ttc": 8220.0, "avct_pct": "100", "avct_eur": 8220.0, "paye": 8220.0, "a_payer": 0.0, "statut": "Payé", "tva": "20%", "date": "7 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_007", "actif": "Gex", "lot": "", "entreprise": "SARL LACHENAL GEOMETRE-EXPERT", "ht": 3083.72, "ttc": 3083.72, "avct_pct": "100", "avct_eur": 3083.72, "paye": 0.0, "a_payer": 3083.72, "statut": "Transmis en facturation", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_008", "actif": "Gex", "lot": "", "entreprise": "Geoprocess", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_009", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "EAV", "ht": 2127.14, "ttc": 2339.85, "avct_pct": "0", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "10%", "date": "19 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_010", "actif": "Montélimar", "lot": "MTL 2", "entreprise": "KANTE PLATRIER", "ht": 2070.0, "ttc": 2277.0, "avct_pct": "100", "avct_eur": 2277.0, "paye": 1232.0, "a_payer": 1045.0, "statut": "Transmis en facturation", "tva": "10%", "date": "11 décembre 2025", "commentaire": "Reste les travaux de la cage d’escalier pour 950 HT", "ts": ""}, {"id": "FAC_011", "actif": "Montélimar", "lot": "MTL 3", "entreprise": "HB Réno", "ht": 3259.1, "ttc": 3259.1, "avct_pct": "100", "avct_eur": 3259.1, "paye": 0.0, "a_payer": 3259.1, "statut": "Transmis en facturation", "tva": "", "date": "6 février 2026", "commentaire": "", "ts": ""}, {"id": "FAC_012", "actif": "Montélimar", "lot": "MTL 2", "entreprise": "NB Pro", "ht": 1000.0, "ttc": 1100.0, "avct_pct": "100", "avct_eur": 1100.0, "paye": 1100.0, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "27 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_013", "actif": "Bonne, Haute Savoie", "lot": "Bonne RDC Face LOT 2", "entreprise": "Multiservices 74100", "ht": 628.0, "ttc": 628.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "19 décembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_014", "actif": "Roanne", "lot": "Roanne 1er LOT 4 Porte droite T4, Roanne 3ème LOT 8 Porte de droite T4, Roanne 3ème LOT 25 Porte de gauche T4, Roanne 2ème LOT 24 Droite T4", "entreprise": "Lépine", "ht": 1635.0, "ttc": 1962.0, "avct_pct": "71", "avct_eur": 1393.02, "paye": 13943.53, "a_payer": -12550.51, "statut": "Payé", "tva": "20%", "date": "9 janvier 2026", "commentaire": "Dont remise commerciale de 340 € HT\nPose d’extracteurs dans les lots 24 et 8\nEt remplacmeent chaudières dans les lots \nOn ne fait plus les VMC c’est l’électricien qui les prend", "ts": ""}, {"id": "FAC_015", "actif": "Roanne", "lot": "Roanne 3ème LOT 25 Porte de gauche T4", "entreprise": "Grange électricité", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_016", "actif": "Dijon", "lot": "", "entreprise": "Jeannin Energie", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_017", "actif": "Chalon sur Saône", "lot": "", "entreprise": "Montel Electricité", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_018", "actif": "Chalon sur Saône", "lot": "", "entreprise": "Kozeo", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_019", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "SARL Poulain", "ht": 490.0, "ttc": 539.0, "avct_pct": "100", "avct_eur": 539.0, "paye": 539.0, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "21 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_020", "actif": "Montélimar", "lot": "MTL 1", "entreprise": "NS Bâtiment", "ht": 2358.52, "ttc": 2541.0, "avct_pct": "30", "avct_eur": 762.3, "paye": 762.46, "a_payer": -0.16, "statut": "Transmis en facturation", "tva": "7.73705544%", "date": "13 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_021", "actif": "Montélimar", "lot": "MTL 1", "entreprise": "KANTE PLATRIER", "ht": 2342.65, "ttc": 2576.92, "avct_pct": "100", "avct_eur": 2576.92, "paye": 2576.92, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "11 décembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_022", "actif": "Montélimar", "lot": "MTL 3", "entreprise": "NB Pro", "ht": 1227.27, "ttc": 1350.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "Annulé", "tva": "10%", "date": "24 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_023", "actif": "Montélimar", "lot": "MTL 2", "entreprise": "NB Pro", "ht": 1000.0, "ttc": 1100.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "10%", "date": "27 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_024", "actif": "Montélimar", "lot": "MTL 1", "entreprise": "NB Pro", "ht": 2272.73, "ttc": 2500.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "10%", "date": "27 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_025", "actif": "Montélimar", "lot": "MTL 1", "entreprise": "NB Pro", "ht": 2272.73, "ttc": 2500.0, "avct_pct": "100", "avct_eur": 2500.0, "paye": 0.0, "a_payer": 2500.0, "statut": "A payer", "tva": "10%", "date": "27 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_026", "actif": "Montélimar", "lot": "MTL Communs", "entreprise": "NB Pro", "ht": 681.82, "ttc": 750.0, "avct_pct": "100", "avct_eur": 750.0, "paye": 0.0, "a_payer": 750.0, "statut": "A payer", "tva": "10%", "date": "27 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_027", "actif": "Bonne, Haute Savoie", "lot": "Bonne RDC Droit LOT 6", "entreprise": "Multiservices 74100", "ht": 249.0, "ttc": 249.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "Annulé", "tva": "", "date": "19 décembre 2025", "commentaire": "Intervention annulée", "ts": ""}, {"id": "FAC_028", "actif": "Bonne, Haute Savoie", "lot": "Bonne R+2 whole LOT 5", "entreprise": "Multiservices 74100", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_029", "actif": "Bonne, Haute Savoie", "lot": "Bonne RDC Gauche LOT 1", "entreprise": "Multiservices 74100", "ht": 713.0, "ttc": 713.0, "avct_pct": "100", "avct_eur": 713.0, "paye": 713.0, "a_payer": 0.0, "statut": "Payé", "tva": "", "date": "19 décembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_030", "actif": "Bonne, Haute Savoie", "lot": "Bonne R+1 Gauche LOT 3 (diag)", "entreprise": "Multiservices 74100", "ht": 248.0, "ttc": 248.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "29 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_031", "actif": "Bonne, Haute Savoie", "lot": "Bonne RDC Droit LOT 6", "entreprise": "Multiservices 74100", "ht": 328.0, "ttc": 328.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "Annulé", "tva": "", "date": "19 décembre 2025", "commentaire": "Intervention annulée", "ts": ""}, {"id": "FAC_032", "actif": "Bonne, Haute Savoie", "lot": "Bonne Communs", "entreprise": "SASU Airqualité Alpes", "ht": 400.0, "ttc": 440.0, "avct_pct": "100", "avct_eur": 440.0, "paye": 440.0, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "14 janvier 2026", "commentaire": "", "ts": ""}, {"id": "FAC_033", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "SARL Poulain", "ht": 0.0, "ttc": 0.0, "avct_pct": "100", "avct_eur": 0.0, "paye": 539.0, "a_payer": -539.0, "statut": "Payé", "tva": "10%", "date": "31 décembre 2025", "commentaire": "Intervention urgente débouchage SGL", "ts": ""}, {"id": "FAC_034", "actif": "Saint Germain en Laye", "lot": "SGL Communs", "entreprise": "SARL Poulain", "ht": 490.0, "ttc": 539.0, "avct_pct": "100", "avct_eur": 539.0, "paye": 539.0, "a_payer": 0.0, "statut": "Payé", "tva": "10%", "date": "21 novembre 2025", "commentaire": "", "ts": ""}, {"id": "FAC_035", "actif": "Roanne", "lot": "Roanne 3ème LOT 25 Porte de gauche T4", "entreprise": "VT Rénovations", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "", "commentaire": "", "ts": ""}, {"id": "FAC_036", "actif": "Montélimar", "lot": "MTL 3", "entreprise": "NB Pro", "ht": 1190.91, "ttc": 1310.0, "avct_pct": "100", "avct_eur": 1310.0, "paye": 0.0, "a_payer": 1310.0, "statut": "Transmis en facturation", "tva": "10%", "date": "", "commentaire": "Remplace FAC du 24/01/2026", "ts": ""}, {"id": "FAC_037", "actif": "Chalon sur Saône", "lot": "Chalon LOT 60, Chalon LOT 20, Chalon LOT 90", "entreprise": "EI Correia Ideal Peiture", "ht": 0.0, "ttc": 0.0, "avct_pct": "", "avct_eur": 0.0, "paye": 0.0, "a_payer": 0.0, "statut": "A payer", "tva": "", "date": "20 mars 2026", "commentaire": "", "ts": ""}], "intervenants": [{"nom": "DA Rénovations", "nb_contrats": 3, "total_ht": 47908.3, "actifs": ["Croix Rousse"], "flag_ao": true}, {"nom": "EAV", "nb_contrats": 1, "total_ht": 2127.14, "actifs": ["Saint Germain en Laye"], "flag_ao": false}, {"nom": "EI Correia Ideal Peiture", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Chalon sur Saône"], "flag_ao": false}, {"nom": "Geoprocess", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Gex"], "flag_ao": false}, {"nom": "Grange électricité", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Roanne"], "flag_ao": false}, {"nom": "HB Réno", "nb_contrats": 2, "total_ht": 18259.1, "actifs": ["Croix Rousse", "Montélimar"], "flag_ao": true}, {"nom": "Jeannin Energie", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Dijon"], "flag_ao": false}, {"nom": "KANTE PLATRIER", "nb_contrats": 2, "total_ht": 4412.65, "actifs": ["Montélimar"], "flag_ao": false}, {"nom": "Kozeo", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Chalon sur Saône"], "flag_ao": false}, {"nom": "Lépine", "nb_contrats": 1, "total_ht": 1635.0, "actifs": ["Roanne"], "flag_ao": false}, {"nom": "Montel Electricité", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Chalon sur Saône"], "flag_ao": false}, {"nom": "Multiservices 74100", "nb_contrats": 6, "total_ht": 2166.0, "actifs": ["Bonne, Haute Savoie"], "flag_ao": false}, {"nom": "NB Pro", "nb_contrats": 7, "total_ht": 9645.46, "actifs": ["Montélimar"], "flag_ao": true}, {"nom": "NS Bâtiment", "nb_contrats": 1, "total_ht": 2358.52, "actifs": ["Montélimar"], "flag_ao": false}, {"nom": "SARL LACHENAL GEOMETRE-EXPERT", "nb_contrats": 1, "total_ht": 3083.72, "actifs": ["Gex"], "flag_ao": false}, {"nom": "SARL Monnet", "nb_contrats": 1, "total_ht": 6850.0, "actifs": ["Saint Germain en Laye"], "flag_ao": true}, {"nom": "SARL Poulain", "nb_contrats": 4, "total_ht": 16980.0, "actifs": ["Saint Germain en Laye"], "flag_ao": true}, {"nom": "SASU Airqualité Alpes", "nb_contrats": 1, "total_ht": 400.0, "actifs": ["Bonne, Haute Savoie"], "flag_ao": false}, {"nom": "VT Rénovations", "nb_contrats": 1, "total_ht": 0.0, "actifs": ["Roanne"], "flag_ao": false}], "sharepoint_actifs": {"Croix Rousse": {"fond": "JO", "ref": "25.012", "chemin_jo": "2.1 PORTEFEUILLE JO/25.012 LYON 126 Boulevard de la Croix Rousse", "chemin_amo": "2.8 AMO/25.012 LYON 126 Boulevard de la Croix Rousse", "adresse_complete": "Lyon 126 Boulevard de la Croix Rousse"}, "Saint Germain en Laye": {"fond": "JO", "ref": "21.152", "chemin_jo": "2.1 PORTEFEUILLE JO/21.152 SAINT GERMAIN EN LAYE 22 Rue de la République", "chemin_amo": "2.8 AMO/21.152 SAINT GERMAIN EN LAYE 22 Rue de la République", "adresse_complete": "Saint-Germain-en-Laye 22 Rue de la République"}, "Gex": {"fond": "JO", "ref": "25.064", "chemin_jo": "2.1 PORTEFEUILLE JO/25.064 GEX 259 à 283 chemin de la Poudrière", "chemin_amo": "2.8 AMO/25.064 GEX 259 à 283 chemin de la Poudrière", "adresse_complete": "Gex 259-283 chemin de la Poudrière"}, "Chalon sur Saône": {"fond": "JC", "ref": "25.154", "chemin_jo": "2.2 PORTEFEUILLE JC/25.154 CHALON SUR SAONE 11 Rue du Blé", "chemin_amo": "2.8 AMO/25.154 CHALON SUR SAONE 11 Rue du Blé", "adresse_complete": "Chalon-sur-Saône 11 Rue du Blé"}, "Roanne": {"fond": "JC", "ref": "24.153", "chemin_jo": "2.2 PORTEFEUILLE JC/24.153 ROANNE 10 Cours de la République", "chemin_amo": "2.8 AMO/24.153 ROANNE 10 Cours de la République", "adresse_complete": "Roanne 10 Cours de la République"}, "Montélimar": {"fond": "JC", "ref": "22.165", "chemin_jo": "2.2 PORTEFEUILLE JC/22.165 MONTELIMAR 20 Avenue Saint Lazare", "chemin_amo": "2.8 AMO/22.165 MONTELIMAR 20 Avenue Saint Lazare", "adresse_complete": "Montélimar 20 Avenue Saint Lazare"}, "Bonne, Haute Savoie": {"fond": "JC", "ref": "22.178", "chemin_jo": "2.2 PORTEFEUILLE JC/22.178 BONNE 300 Avenue du Léman", "chemin_amo": "2.8 AMO/22.178 BONNE 300 Avenue du Léman", "adresse_complete": "Bonne 300 Avenue du Léman"}, "Dijon": {"fond": "JC", "ref": "23.059", "chemin_jo": "2.2 PORTEFEUILLE JC/23.059 DIJON 31 Avenue Drapeau", "chemin_amo": "2.8 AMO/23.059 DIJON 31 Avenue Drapeau", "adresse_complete": "Dijon 31 Avenue Drapeau"}}, "calendrier": [{"id": "E1", "titre": "Validation situation n°2 — Martin SARL", "actif": "Montélimar", "lot": "MTL 1", "type": "finance", "date": "2026-05-07", "priorite": "haute", "couleur": "#C00207"}, {"id": "E2", "titre": "Relance Geoprocess — devis géomètre", "actif": "Gex", "lot": "", "type": "travaux", "date": "2026-05-08", "priorite": "haute", "couleur": "#C00207"}, {"id": "E3", "titre": "OS démarrage MTL 2 — Rénovation élec", "actif": "Montélimar", "lot": "MTL 2", "type": "chantier", "date": "2026-05-12", "priorite": "normale", "couleur": "#2563EB"}, {"id": "E4", "titre": "PV réception Bonne LOT 3", "actif": "Bonne, Haute Savoie", "lot": "Bonne R+1 Gauche LOT 3", "type": "chantier", "date": "2026-05-15", "priorite": "normale", "couleur": "#2563EB"}, {"id": "E5", "titre": "Réception chantier Chalon LOT 90", "actif": "Chalon sur Saône", "lot": "Chalon LOT 90", "type": "chantier", "date": "2026-05-20", "priorite": "normale", "couleur": "#1D9E75"}, {"id": "E6", "titre": "Inspection ESG — Croix Rousse T2 3eme", "actif": "Croix Rousse", "lot": "Croix Rousse T2 3eme", "type": "inspection", "date": "2026-05-22", "priorite": "normale", "couleur": "#6D28D9"}, {"id": "E7", "titre": "Révision loyer IRL T1 2026", "actif": "Roanne", "lot": "Roanne 2ème LOT 24", "type": "locatif", "date": "2026-06-01", "priorite": "normale", "couleur": "#C17F24"}, {"id": "E8", "titre": "Réception chantier Kiosque Saône Valley", "actif": "Gex", "lot": "", "type": "chantier", "date": "2026-06-15", "priorite": "haute", "couleur": "#1D9E75"}, {"id": "E9", "titre": "RDV entreprise peinture — Roanne immeuble", "actif": "Roanne", "lot": "Roanne Immeuble", "type": "rdv", "date": "2026-05-10", "priorite": "normale", "couleur": "#C17F24"}, {"id": "E10", "titre": "Échéance GPA — Bonne LOT 1", "actif": "Bonne, Haute Savoie", "lot": "Bonne RDC Gauche LOT 1", "type": "gpa", "date": "2026-07-01", "priorite": "haute", "couleur": "#C00207"}], "arbo_travaux": {"1_FONCIER": [], "2_CONCEPTION": {"A_Contractualisation": {"A1_AMO": ["1_AO", "2_MARCHE", "Avenants"], "A2_MOE": ["A2.1_Appel_candidature", "A2.2_Ouverture_plis", "A2.3_Negociation", "A2.4_Pieces_marches", "A2.5_Factures"], "A3_CT_SPS": ["Devis", "OS_signes", "Courriers"]}, "B_Mission_AMO": ["01_Programme", "02_Conception", "03_Releve_decisions"], "C_Mission_MOE": []}, "3_REALISATION": {"A_Appel_offre": ["DCE", "Candidatures", "Analyse_offres"], "B_Marches": ["Pieces_marches", "Avenants", "OS"], "C_Execution": {"OS_Ordres_de_Service": [], "CR_Comptes_rendus_chantier": [], "PV_Proces_verbaux": ["PV_demarrage", "PV_reception_partielle", "PV_reception_finale"], "Photos_chantier": []}, "D_Exploitation": [], "E_Factures": ["Acomptes", "Situations", "Soldes", "TS_TMA"]}, "4_FINANCEMENT": [], "5_GPA": ["Reserves", "Levee_reserves", "DO_Dommage_ouvrage"], "6_DIVERS": []}};
+
+let DB = {
+  actifs: NOTION.actifs,
+  lots: NOTION.lots,
+  factures: NOTION.factures,
+  intervenants: NOTION.intervenants,
+  inspections: [],
+  todos: [
+    {id:1,text:'Valider DA Rénovations — Croix Rousse T3',sub:'17 155€ TTC · Transmis en facturation',prio:'r',done:false},
+    {id:2,text:'NB Pro MTL 1 — 2 500€ à régler',sub:'Montélimar · 100% non payé',prio:'r',done:false},
+    {id:3,text:'Relancer Geoprocess Gex',sub:'Devis géomètre en attente',prio:'a',done:false},
+    {id:4,text:'EAV SGL Communs — démarrage travaux ?',sub:'2 340€ TTC · 0% avancement',prio:'a',done:false},
+    {id:5,text:'Devis menuiseries Bonne R+1 LOT 3',sub:'À valider',prio:'b',done:false},
+  ],
+  documents: [],
+  calendrier: NOTION.calendrier || [],
+  archive_log: []
+};
+
+let currentUser = null;
+let insTypeSelected = 'INVEST';
+
+// ═══ PERSIST ═══════════════════════════════════════════
+function dbSave() {
+  try { localStorage.setItem('jr_db_v3', JSON.stringify({
+    factures:DB.factures, lots:DB.lots, actifs:DB.actifs,
+    inspections:DB.inspections, todos:DB.todos, documents:DB.documents,
+    intervenants:DB.intervenants, calendrier:DB.calendrier, archive_log:DB.archive_log
+  })); } catch(e) {}
+}
+function dbLoad() {
+  try {
+    const s = localStorage.getItem('jr_db_v3');
+    if (!s) return;
+    const d = JSON.parse(s);
+    ['factures','lots','actifs','inspections','todos','documents','intervenants','calendrier','archive_log'].forEach(k => {
+      if (d[k] && d[k].length) DB[k] = d[k];
+    });
+  } catch(e) {}
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'JuneREIM_backup_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+}
+function importJSON() { document.getElementById('import-file').click(); }
+function handleImport(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => { try { const d=JSON.parse(ev.target.result); DB={...DB,...d}; dbSave(); renderAll(); alert('Données restaurées ✓'); } catch(e){alert('Fichier invalide');} };
+  r.readAsText(file);
+}
+
+// ═══ UTILS ═══════════════════════════════════════════
+const fmt = (n) => { if(!n&&n!==0) return '—'; return parseFloat(n).toLocaleString('fr-FR',{maximumFractionDigits:0})+' €'; };
+const fmtK = n => { if(!n) return '0 €'; return n>=1000?(n/1000).toFixed(0)+'k €':Math.round(n)+' €'; };
+const pct = (a,b) => b ? Math.min(100,Math.round(a/b*100)) : 0;
+const dpe = d => {
+  if (!d) return '';
+  const c={A:'#00A651',B:'#50B748',C:'#A8CE38',D:'#D4E800',E:'#F7A600',F:'#EE3124',G:'#9B1B1B'}[d]||'#ccc';
+  const t=['D'].includes(d)?'#333':'white';
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;background:${c};color:${t};font-size:11px;font-weight:700">${d}</span>`;
+};
+const badge = s => {
+  const m={Occupé:'bv',Vacant:'bg','En rénovation':'bw','En litige':'br',Payé:'bv','Transmis en facturation':'bw','A payer':'bb',Annulé:'bg',stabilisé:'bv',travaux:'bw',vacant:'bg',Brouillon:'bg',Validé:'bv'};
+  return `<span class="badge ${m[s]||'bg'}">${s}</span>`;
+};
+const statusNext = {'A payer':'Transmis en facturation','Transmis en facturation':'Payé','Payé':'A payer','Annulé':'Annulé'};
+
+// Routing archivage SharePoint
+const SP_BASE_JO = 'https://panoradiag.sharepoint.com/sites/JuneReim/Documents partages/02 G IMMO/2.1 PORTEFEUILLE JO';
+const SP_BASE_JC = 'https://panoradiag.sharepoint.com/sites/JuneReim/Documents partages/02 G IMMO/2.2 PORTEFEUILLE JC';
+const SP_BASE_AMO = 'https://panoradiag.sharepoint.com/sites/JuneReim/Documents partages/02 G IMMO/2.8 AMO';
+const OD_BASE = 'https://panoradiag-my.sharepoint.com/personal/nakashi_huoch_panoradiag_fr/Documents/JuneREIM';
+
+function getArchivePaths(docType, actif, lot) {
+  const sp = NOTION.sharepoint_actifs?.[actif] || {};
+  const ref = sp.ref || '';
+  const fond = sp.fond_code || 'JO';
+  const baseJO = fond==='JO' ? SP_BASE_JO : SP_BASE_JC;
+  const dossActif = ref ? `${ref} ${sp.adresse_complete||actif}` : actif;
+
+  const typeMap = {
+    devis:        { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/A_Appel_offre' },
+    marche:       { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/B_Marches/Pieces_marches' },
+    facture:      { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/E_Factures' },
+    os:           { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/C_Execution/OS_Ordres_de_Service' },
+    cr_chantier:  { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/C_Execution/CR_Comptes_rendus_chantier' },
+    pv_reception: { gestion:'03-GESTION/03-TRAVAUX', phase:'3_REALISATION/C_Execution/PV_Proces_verbaux' },
+    diagnostic:   { gestion:'02-DATA/Diagnostics',   phase:'2_CONCEPTION/B_Mission_AMO' },
+    plan:         { gestion:'02-DATA',               phase:'2_CONCEPTION/C_Mission_MOE' },
+    bail:         { gestion:'02-DATA/Baux',          phase:'03-GESTION/01-LOCATION' },
+    photo:        { gestion:'08-PHOTOS',             phase:'3_REALISATION/C_Execution/Photos_chantier' },
+  };
+  const t = typeMap[docType] || { gestion:'03-GESTION', phase:'6_DIVERS' };
+  const lotSuffix = lot ? `/${lot.replace(/\s/g,'_')}` : '/PARTIES_COMMUNES';
+
+  return {
+    june_reim: `${baseJO}/${dossActif}/${t.gestion}${lotSuffix}`,
+    amo: `${SP_BASE_AMO}/${dossActif}/${t.phase}${lotSuffix}`,
+    onedrive: `${OD_BASE}/${actif}/${t.gestion}${lotSuffix}`,
+  };
+}
+
+function showArchiveToast(filename, paths) {
+  const toast = document.getElementById('archive-toast');
+  if (!toast) return;
+  toast.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:8px">
+      <span style="font-size:16px;flex-shrink:0">✅</span>
+      <div>
+        <div style="font-weight:500;margin-bottom:4px">${filename} archivé</div>
+        <div style="font-size:10px;opacity:.8;margin-bottom:2px">📁 June REIM : <a href="${paths.june_reim}" target="_blank" style="color:white;text-decoration:underline;word-break:break-all">${paths.june_reim.split('/').slice(-3).join('/')}</a></div>
+        <div style="font-size:10px;opacity:.8;margin-bottom:2px">📋 AMO : <a href="${paths.amo}" target="_blank" style="color:white;text-decoration:underline;word-break:break-all">${paths.amo.split('/').slice(-3).join('/')}</a></div>
+        <div style="font-size:10px;opacity:.8">💾 OneDrive : <a href="${paths.onedrive}" target="_blank" style="color:white;text-decoration:underline;word-break:break-all">${paths.onedrive.split('/').slice(-3).join('/')}</a></div>
+      </div>
+    </div>`;
+  toast.style.display = 'block';
+  toast.style.opacity = '1';
+  setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.style.display='none',400); }, 5000);
+}
+
+// ═══ AUTH ═══════════════════════════════════════════
+function doLogin() {
+  dbLoad();
+  const profil = document.getElementById('l-profil').value;
+  currentUser = {email:document.getElementById('l-email').value, profil};
+  document.getElementById('login').style.display = 'none';
+  const app = document.getElementById('app'); app.style.display='flex';
+  const names={admin:'Nakashi',dirigeant:'Dirigeant',asset:'Asset',tech:'Technicien'};
+  document.getElementById('tb-user').textContent = names[profil];
+  const h = new Date().getHours();
+  document.getElementById('h-greet').textContent = (h<12?'Bonjour':'Bon après-midi')+', '+names[profil];
+  document.getElementById('h-date').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('ins-date').value = new Date().toISOString().slice(0,10);
+  renderAll();
+}
+function doLogout() {
+  document.getElementById('login').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+// ═══ NAV ════════════════════════════════════════════
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  document.querySelectorAll('.tnav').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  else { const m={home:0,actifs:1,lots:2,travaux:3,financier:4,inspection:5}; document.querySelectorAll('.tnav')[m[id]]?.classList.add('on'); }
+}
+function switchTab(page,tab,btn) {
+  document.querySelectorAll(`#page-${page} .tab-pane`).forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll(`#page-${page} .tab-btn`).forEach(b=>b.classList.remove('on'));
+  document.getElementById(`${page}-tab-${tab}`)?.classList.add('on');
+  if(btn) btn.classList.add('on');
+}
+
+// ═══ RENDER ALL ═════════════════════════════════════
+function renderAll() {
+  populateSelects();
+  renderHomeKpis();
+  renderMap('map-home');
+  renderAlerts();
+  renderCalendrier();
+  renderHomeFinActif();
+  renderTodos();
+  renderActifs();
+  renderLots();
+  renderTachesTravaux();
+  renderPlanningGantt();
+  renderDevis();
+  renderFinKpis();
+  renderIntervenants();
+  renderAO();
+  updateInsLots();
+}
+
+// ═══ SELECTS ════════════════════════════════════════
+function populateSelects() {
+  const opts = DB.actifs.map(a=>`<option value="${a.id}">${a.nom}</option>`).join('');
+  ['filter-actif','tv-filter-actif','fn-filter-actif','hist-actif','cal-filter-actif'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML='<option value="">Tous les actifs</option>'+opts;
+  });
+  ['nl-actif','nf-actif','ins-actif','ev-actif'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=opts;
+  });
+  updateNfLots(); updateInsLots();
+}
+function actifNomById(id) { return DB.actifs.find(a=>a.id===id)?.nom||''; }
+function updateNfLots() {
+  const aid=document.getElementById('nf-actif')?.value;
+  const lots=DB.lots.filter(l=>l.actif===actifNomById(aid));
+  const el=document.getElementById('nf-lot');
+  if(el) el.innerHTML='<option value="">Immeuble / parties communes</option>'+lots.map(l=>`<option>${l.num}</option>`).join('');
+}
+function updateInsLots() {
+  const aid=document.getElementById('ins-actif')?.value;
+  const lots=DB.lots.filter(l=>l.actif===actifNomById(aid));
+  const el=document.getElementById('ins-lot');
+  if(el) el.innerHTML='<option value="">— choisir lot —</option>'+lots.map(l=>`<option>${l.num}</option>`).join('');
+}
+
+// ═══ HOME KPIs ══════════════════════════════════════
+function renderHomeKpis() {
+  const occ=DB.lots.filter(l=>l.statut==='Occupé').length;
+  const vac=DB.lots.filter(l=>l.statut==='Vacant').length;
+  const nb=DB.lots.filter(l=>l.actif).length;
+  const ttc=DB.factures.reduce((s,f)=>s+(f.ttc||0),0);
+  const paye=DB.factures.reduce((s,f)=>s+(f.paye||0),0);
+  const apay=DB.factures.filter(f=>['A payer','Transmis en facturation'].includes(f.statut)).reduce((s,f)=>s+(f.a_payer||0),0);
+  const nbApay=DB.factures.filter(f=>['A payer','Transmis en facturation'].includes(f.statut)).length;
+  document.getElementById('kh-actifs').textContent=DB.actifs.length;
+  document.getElementById('kh-actifs-s').textContent=nb+' lots';
+  document.getElementById('kh-occ').innerHTML=pct(occ,nb)+'<sub>%</sub>';
+  document.getElementById('kh-occ-s').textContent=vac+' vacant'+(vac>1?'s':'');
+  document.getElementById('kh-fin').innerHTML=fmtK(ttc).replace(' €','')+'<sub>€</sub>';
+  document.getElementById('kh-fin-s').textContent='Payé : '+fmtK(paye);
+  document.getElementById('kh-apay').innerHTML=fmtK(apay).replace(' €','')+'<sub>€</sub>';
+  document.getElementById('kh-apay-s').textContent=nbApay+' ligne'+(nbApay>1?'s':'')+' en attente';
+}
+
+// ═══ CALENDRIER ═════════════════════════════════════
+function renderCalendrier() {
+  const fa = document.getElementById('cal-filter-actif')?.value || '';
+  const actifNom = fa ? actifNomById(fa) : '';
+  let events = [...DB.calendrier].sort((a,b)=>a.date.localeCompare(b.date));
+  if (actifNom) events = events.filter(e=>e.actif===actifNom);
+  const today = new Date().toISOString().slice(0,10);
+  const upcoming = events.filter(e=>e.date>=today);
+  const past = events.filter(e=>e.date<today);
+
+  // Mini calendrier du mois courant
+  const now = new Date();
+  const yr = now.getFullYear(), mo = now.getMonth();
+  const firstDay = new Date(yr,mo,1).getDay()||7;
+  const daysInMonth = new Date(yr,mo+1,0).getDate();
+  const monthName = now.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const eventDates = new Set(events.filter(e=>e.date.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).map(e=>parseInt(e.date.slice(8))));
+
+  let calHTML = `<div style="font-size:11px;font-weight:600;margin-bottom:8px;text-transform:capitalize">${monthName}</div>`;
+  calHTML += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">';
+  ['L','M','M','J','V','S','D'].forEach(d=>{ calHTML+=`<div style="font-size:9px;color:var(--g3);padding:2px">${d}</div>`; });
+  for(let i=1;i<firstDay;i++) calHTML+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++) {
+    const isToday = d===now.getDate();
+    const hasEvent = eventDates.has(d);
+    const dateStr = `${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    calHTML += `<div onclick="filterCalByDate('${dateStr}')" style="font-size:10px;padding:3px;border-radius:4px;cursor:pointer;position:relative;
+      background:${isToday?'var(--r)':'transparent'};color:${isToday?'white':'var(--n)'};font-weight:${isToday?'600':'400'};
+      border:${hasEvent&&!isToday?'1.5px solid var(--bl)':'none'}">${d}${hasEvent&&!isToday?'<div style="position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--bl)"></div>':''}</div>`;
+  }
+  calHTML += '</div>';
+  document.getElementById('cal-mini').innerHTML = calHTML;
+
+  // Liste événements
+  const typeIcon = {chantier:'🏗',finance:'💶',inspection:'🔍',rdv:'📞',gpa:'🛡',locatif:'🏠',travaux:'🔧'};
+  const evHTML = upcoming.length ? upcoming.map(e=>{
+    const daysLeft = Math.ceil((new Date(e.date)-new Date(today))/(1000*60*60*24));
+    const urgent = daysLeft<=3;
+    return `<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--c2)">
+      <div style="width:28px;height:28px;border-radius:6px;background:${e.couleur||'var(--bl)'}20;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">${typeIcon[e.type]||'📌'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.titre}</div>
+        <div style="font-size:9px;color:var(--g3)">${e.actif}${e.lot?' · '+e.lot:''}</div>
+      </div>
+      <div style="flex-shrink:0;text-align:right">
+        <div style="font-size:9px;font-weight:500;color:${urgent?'var(--r)':'var(--g3)'}">${daysLeft===0?'Auj.':daysLeft===1?'Dem.':daysLeft+'j'}</div>
+        <div style="font-size:9px;color:var(--g4)">${new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="font-size:11px;color:var(--g3);padding:12px 0">Aucune échéance à venir</div>';
+  document.getElementById('cal-events').innerHTML = evHTML;
+}
+
+function filterCalByDate(date) {
+  const events = DB.calendrier.filter(e=>e.date===date);
+  if (!events.length) return;
+  alert(events.map(e=>`${e.titre}\n${e.actif}${e.lot?' · '+e.lot:''}`).join('\n\n'));
+}
+
+function addEvent() {
+  const titre = document.getElementById('ev-titre')?.value.trim();
+  if (!titre) { alert('Titre requis'); return; }
+  const typeColors = {chantier:'#2563EB',finance:'#C00207',inspection:'#6D28D9',rdv:'#C17F24',gpa:'#C00207',locatif:'#C17F24',travaux:'#1D9E75'};
+  const type = document.getElementById('ev-type')?.value||'rdv';
+  DB.calendrier.push({
+    id:'E'+Date.now(), titre,
+    actif: actifNomById(document.getElementById('ev-actif')?.value),
+    lot: document.getElementById('ev-lot')?.value||'',
+    date: document.getElementById('ev-date')?.value||new Date().toISOString().slice(0,10),
+    type, priorite: document.getElementById('ev-prio')?.value||'normale',
+    couleur: typeColors[type]||'#2563EB'
+  });
+  dbSave(); renderCalendrier(); closeModal('m-add-event');
+}
+
+// ═══ MAP ════════════════════════════════════════════
+function renderMap(containerId) {
+  const container = document.getElementById(containerId); if(!container) return;
+  container.innerHTML='';
+  const w=container.offsetWidth||620, h=container.offsetHeight||260;
+  const proj=(lat,lng)=>[((lng+5)/15)*w,((52-lat)/11)*h];
+  const colors={stabilisé:'#1D9E75',travaux:'#C17F24',vacant:'#9B9890','procédure':'#C00207'};
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('width','100%'); svg.setAttribute('height',h);
+  const bg=document.createElementNS(ns,'rect'); bg.setAttribute('width','100%'); bg.setAttribute('height',h); bg.setAttribute('fill','#f0ece4'); svg.appendChild(bg);
+  const pts=[[51.1,2.5],[50.8,2.0],[49.5,0.2],[48.9,2.3],[48.8,7.9],[47.9,7.5],[46.4,6.2],[46.1,7.0],[44.5,6.8],[43.8,7.4],[43.3,3.1],[42.5,0.0],[43.3,-1.8],[44.0,-1.4],[46.5,-1.4],[47.2,-2.5],[48.5,-1.8],[48.9,2.3]];
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',pts.map((p,i)=>{const[x,y]=proj(p[0],p[1]);return (i?'L':'M')+x.toFixed(0)+' '+y.toFixed(0);}).join(' ')+' Z');
+  path.setAttribute('fill','#E8E5DF'); path.setAttribute('stroke','#CCC'); path.setAttribute('stroke-width','1'); svg.appendChild(path);
+  const tt=document.createElement('div');
+  tt.style.cssText='display:none;position:absolute;background:#1A1A1A;color:white;padding:6px 10px;border-radius:6px;font-size:11px;pointer-events:none;z-index:10;max-width:180px;line-height:1.4';
+  container.style.position='relative';
+  DB.actifs.forEach(a=>{
+    const[x,y]=proj(a.lat,a.lng); const c=colors[a.statut]||'#9B9890';
+    const g=document.createElementNS(ns,'g'); g.style.cursor='pointer';
+    const circle=document.createElementNS(ns,'circle');
+    circle.setAttribute('cx',x); circle.setAttribute('cy',y); circle.setAttribute('r','14');
+    circle.setAttribute('fill',c); circle.setAttribute('stroke','white'); circle.setAttribute('stroke-width','2.5');
+    const txt=document.createElementNS(ns,'text');
+    txt.setAttribute('x',x); txt.setAttribute('y',y+5); txt.setAttribute('text-anchor','middle'); txt.setAttribute('font-size','13'); txt.style.pointerEvents='none'; txt.textContent=a.emoji;
+    g.appendChild(circle); g.appendChild(txt);
+    g.addEventListener('mouseenter',()=>{
+      const f=DB.factures.filter(x=>x.actif===a.nom); const t=f.reduce((s,x)=>s+(x.ttc||0),0);
+      tt.innerHTML=`<strong>${a.ref||''} ${a.nom}</strong><br>${a.nb_lots} lots · Fond ${a.fond_code||a.fond}<br>${fmtK(t)} engagé`;
+      tt.style.display='block'; tt.style.left=Math.min(x+18,w-190)+'px'; tt.style.top=Math.max(y-40,5)+'px';
+    });
+    g.addEventListener('mouseleave',()=>tt.style.display='none');
+    g.addEventListener('click',()=>openActifDetail(a));
+    svg.appendChild(g);
+  });
+  container.appendChild(svg); container.appendChild(tt);
+}
+
+// ═══ ALERTS ═════════════════════════════════════════
+function renderAlerts() {
+  const alerts=[];
+  DB.factures.filter(f=>f.statut==='A payer'&&f.a_payer>0).slice(0,3).forEach(f=>{alerts.push({dot:'r',main:`${f.entreprise} — ${f.actif}`,sub:`${fmt(f.a_payer)} à payer · ${f.lot||'immeuble'}`,cls:'tag-r',tag:'À payer'});});
+  DB.factures.filter(f=>f.statut==='Transmis en facturation'&&f.a_payer>0).slice(0,2).forEach(f=>{alerts.push({dot:'a',main:`${f.entreprise} — ${f.actif}`,sub:`${fmt(f.a_payer)} · Transmis`,cls:'tag-a',tag:'Facturation'});});
+  DB.lots.filter(l=>l.statut==='Vacant'&&l.actif).slice(0,2).forEach(l=>{alerts.push({dot:'b',main:`Vacant — ${l.num}`,sub:l.actif,cls:'tag-b',tag:'Vacance'});});
+  const el=document.getElementById('home-alerts');
+  if(el) el.innerHTML=alerts.map(a=>`<div class="alert-row"><div class="dot ${a.dot}"></div><div class="alert-body"><div class="alert-main">${a.main}</div><div class="alert-sub">${a.sub}</div></div><span class="alert-tag ${a.cls}">${a.tag}</span></div>`).join('')||'<div style="font-size:12px;color:var(--g3);padding:8px">Aucune alerte</div>';
+}
+
+// ═══ HOME FIN PAR ACTIF ═════════════════════════════
+function renderHomeFinActif() {
+  const byActif={};
+  DB.factures.forEach(f=>{ if(!f.actif) return; if(!byActif[f.actif]) byActif[f.actif]={ttc:0,paye:0,apay:0}; byActif[f.actif].ttc+=(f.ttc||0); byActif[f.actif].paye+=(f.paye||0); byActif[f.actif].apay+=(f.a_payer||0); });
+  const el=document.getElementById('home-fin-actif'); if(!el) return;
+  el.innerHTML=Object.entries(byActif).filter(([k,v])=>k&&v.ttc>0).map(([nom,d])=>`
+    <div style="margin-bottom:10px;cursor:pointer" onclick="nav('financier',null);setTimeout(()=>{document.getElementById('fn-filter-actif').value=DB.actifs.find(a=>a.nom==='${nom}')?.id||'';renderDevis();},50)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11px;font-weight:500">${nom}</span><span style="font-size:10px;color:var(--g3)">${fmtK(d.ttc)}</span></div>
+      <div style="height:8px;border-radius:4px;background:var(--c2);overflow:hidden;display:flex">
+        <div style="width:${pct(d.paye,d.ttc)}%;background:var(--gr)"></div>
+        <div style="width:${Math.min(pct(d.apay,d.ttc),100-pct(d.paye,d.ttc))}%;background:var(--am)"></div>
+      </div>
+      <div style="font-size:9px;color:var(--g3);display:flex;justify-content:space-between;margin-top:2px">
+        <span style="color:var(--gr)">Payé ${fmtK(d.paye)}</span>${d.apay>0?`<span style="color:var(--am)">À payer ${fmtK(d.apay)}</span>`:''}
+      </div>
+    </div>`).join('')||'<div style="font-size:12px;color:var(--g3)">Aucune donnée</div>';
+}
+
+// ═══ TODOS ══════════════════════════════════════════
+function renderTodos() {
+  const el=document.getElementById('todo-list'); if(!el) return;
+  const active=DB.todos.filter(t=>!t.done);
+  el.innerHTML=active.length?active.map(t=>`<div class="alert-row"><div class="dot ${t.prio}"></div><div class="alert-body"><div class="alert-main">${t.text}</div><div class="alert-sub">${t.sub||''}</div></div><span style="cursor:pointer;font-size:15px;color:var(--g3);padding:2px 4px" onclick="completeTodo(${t.id})">✓</span></div>`).join(''):'<div style="font-size:12px;color:var(--g3);padding:8px 0">Tout est à jour ✓</div>';
+}
+function completeTodo(id){DB.todos=DB.todos.map(t=>t.id===id?{...t,done:true}:t);dbSave();renderTodos();}
+function addTodo(){
+  const text=document.getElementById('nt-text')?.value.trim(); if(!text) return;
+  DB.todos.unshift({id:Date.now(),text,sub:document.getElementById('nt-sub')?.value,prio:document.getElementById('nt-prio')?.value||'a',done:false});
+  dbSave();renderTodos();closeModal('m-add-todo');document.getElementById('nt-text').value='';
+}
+
+// ═══ ACTIFS ═════════════════════════════════════════
+function renderActifs() {
+  const grid=document.getElementById('actifs-grid'); if(!grid) return;
+  grid.innerHTML=DB.actifs.map(a=>{
+    const lots=DB.lots.filter(l=>l.actif===a.nom);
+    const facts=DB.factures.filter(f=>f.actif===a.nom);
+    const ttcA=facts.reduce((s,f)=>s+(f.ttc||0),0), payeA=facts.reduce((s,f)=>s+(f.paye||0),0);
+    const occ=lots.filter(l=>l.statut==='Occupé').length;
+    const sp=NOTION.sharepoint_actifs?.[a.nom]||{};
+    return `<div class="actif-card" onclick="openActifDetail(DB.actifs.find(x=>x.id==='${a.id}'))">
+      <div class="ac-top">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="ac-emoji">${a.emoji}</div></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+            ${badge(a.statut)}
+            ${sp.fond_code?`<span class="badge ${sp.fond_code==='JO'?'bb':'bvl'}" style="font-size:9px">Fond ${sp.fond_code}</span>`:''}
+          </div>
+        </div>
+        <div class="ac-name">${sp.ref?`<span style="font-size:10px;color:var(--g3);font-family:var(--fm)">${sp.ref}</span> `:''}${a.nom}</div>
+        <div class="ac-sub">${a.adresse_complete||a.ville}</div>
+      </div>
+      <div class="ac-metrics">
+        <div class="acm"><div class="acm-v">${lots.length}</div><div class="acm-l">Lots</div></div>
+        <div class="acm"><div class="acm-v" style="color:${pct(occ,lots.length)===100?'var(--gr)':pct(occ,lots.length)<70?'var(--r)':'var(--am)'}">${pct(occ,lots.length)||0}%</div><div class="acm-l">Occup.</div></div>
+        <div class="acm"><div class="acm-v" style="font-size:11px">${fmtK(ttcA)||'—'}</div><div class="acm-l">Engagé</div></div>
+      </div>
+      ${ttcA>0?`<div style="padding:0 18px 12px"><div style="height:6px;border-radius:3px;background:var(--c2);overflow:hidden;display:flex"><div style="width:${pct(payeA,ttcA)}%;background:var(--gr)"></div></div><div style="font-size:9px;color:var(--g3);margin-top:2px">Payé ${fmtK(payeA)}</div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openActifDetail(a) {
+  if(!a) return;
+  document.getElementById('dp-title').textContent = a.nom;
+  const lots=DB.lots.filter(l=>l.actif===a.nom);
+  const facts=DB.factures.filter(f=>f.actif===a.nom);
+  const ttcA=facts.reduce((s,f)=>s+(f.ttc||0),0), payeA=facts.reduce((s,f)=>s+(f.paye||0),0);
+  const sp=NOTION.sharepoint_actifs?.[a.nom]||{};
+  const events=DB.calendrier.filter(e=>e.actif===a.nom).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-sec"><div class="dp-sec-t">Identification</div>
+      <div class="dp-row"><span class="dp-k">Réf. dossier</span><span class="dp-v mono">${sp.ref||'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Fond</span><span class="dp-v">${sp.fond_code==='JO'?'<span class="badge bb">Fond JO (Opportunity)</span>':sp.fond_code==='JC'?'<span class="badge bvl">Fond JC (Cityzen)</span>':'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Adresse</span><span class="dp-v">${a.adresse_complete||a.ville}</span></div>
+      <div class="dp-row"><span class="dp-k">Statut</span><span class="dp-v">${badge(a.statut)}</span></div>
+      <div class="dp-row"><span class="dp-k">Lots</span><span class="dp-v">${lots.length} (${lots.filter(l=>l.statut==='Occupé').length} occupés · ${lots.filter(l=>l.statut==='Vacant').length} vacants)</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Finances travaux</div>
+      <div class="dp-row"><span class="dp-k">Engagé TTC</span><span class="dp-v">${fmt(ttcA)}</span></div>
+      <div class="dp-row"><span class="dp-k">Payé</span><span class="dp-v" style="color:var(--gr)">${fmt(payeA)}</span></div>
+      <div class="dp-row"><span class="dp-k">Reste</span><span class="dp-v" style="color:var(--am)">${fmt(ttcA-payeA)}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Prochaines échéances</div>
+      ${events.filter(e=>e.date>=new Date().toISOString().slice(0,10)).slice(0,4).map(e=>`<div class="dp-row"><span class="dp-k">${new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span><span class="dp-v" style="font-size:10px">${e.titre}</span></div>`).join('')||'<div style="font-size:11px;color:var(--g3)">Aucune</div>'}
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Lots (${lots.length})</div>
+      ${lots.map(l=>`<div class="dp-row">
+        <span class="dp-k">${l.num}</span>
+        <span class="dp-v" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+          ${badge(l.statut)} ${dpe(l.dpe)}
+          ${l.occupant?`<span style="font-size:10px;color:var(--g3)">${l.occupant}</span>`:''}
+        </span>
+      </div>`).join('')}
+    </div>
+    ${sp.chemin_jo?`<div class="dp-sec"><div class="dp-sec-t">Dossiers SharePoint</div>
+      <div style="font-size:10px;color:var(--g3);margin-bottom:4px">June REIM (JO/JC)</div>
+      <div style="font-size:10px;word-break:break-all;color:var(--bl);margin-bottom:8px">${sp.chemin_jo}</div>
+      <div style="font-size:10px;color:var(--g3);margin-bottom:4px">AMO PANORADIAG</div>
+      <div style="font-size:10px;word-break:break-all;color:var(--bl)">${sp.chemin_amo}</div>
+    </div>`:''}
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="closeDetail();nav('lots',null);document.getElementById('filter-actif').value='${a.id}';renderLots()">Lots</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeDetail();nav('financier',null);document.getElementById('fn-filter-actif').value='${a.id}';renderDevis()">Finances</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeDetail();nav('travaux',null);document.getElementById('tv-filter-actif').value='${a.id}';renderTachesTravaux()">Travaux</button>
+      <button class="btn btn-r btn-sm" onclick="closeDetail();nav('inspection',null);document.getElementById('ins-actif').value='${a.id}';updateInsLots()">+ Inspection</button>
+    </div>`;
+  document.getElementById('detail-panel').classList.add('on');
+}
+function closeDetail(){document.getElementById('detail-panel').classList.remove('on');}
+
+// ═══ LOTS ═══════════════════════════════════════════
+function renderLots() {
+  const fa=document.getElementById('filter-actif')?.value||'';
+  const fs=document.getElementById('filter-statut')?.value||'';
+  const nom=fa?actifNomById(fa):'';
+  let lots=DB.lots.filter(l=>l.actif);
+  if(nom) lots=lots.filter(l=>l.actif===nom);
+  if(fs) lots=lots.filter(l=>l.statut===fs);
+  const cnt=document.getElementById('lots-count');
+  if(cnt) cnt.textContent=lots.length+' lot'+(lots.length>1?'s':'')+(nom||fs?' (filtré)':'');
+  const el=document.getElementById('lots-list'); if(!el) return;
+  el.innerHTML=lots.map(l=>`
+    <div class="lot-item" onclick="openLotDetail('${l.id}')">
+      <div class="lot-header">
+        <div><span class="lot-num">${l.num}</span><span class="lot-type">${l.actif} · ${l.type||'Résidentiel'}</span></div>
+        <div style="display:flex;gap:4px;align-items:center">${badge(l.statut)} ${dpe(l.dpe)}</div>
+      </div>
+      <div class="lot-meta-grid">
+        <div class="lm"><div class="lm-l">Surface</div><div class="lm-v">${l.surface?l.surface+' m²':'—'}</div></div>
+        <div class="lm"><div class="lm-l">Occupant</div><div class="lm-v" style="color:${l.occupant?'var(--n)':'var(--g3)'}">${l.occupant||'Vacant'}</div></div>
+        <div class="lm"><div class="lm-l">Contact</div><div class="lm-v" style="font-size:10px">${l.contact||'—'}</div></div>
+        <div class="lm"><div class="lm-l">PDL élec</div><div class="lm-v mono" style="font-size:9px">${l.pdl||'—'}</div></div>
+        <div class="lm"><div class="lm-l">Eau</div><div class="lm-v mono" style="font-size:9px">${l.eau||'—'}</div></div>
+        <div class="lm"><div class="lm-l">N° ADEME</div><div class="lm-v mono" style="font-size:9px">${l.ademe||'—'}</div></div>
+      </div>
+      ${l.travaux_notes?`<div style="margin-top:7px;font-size:10px;color:var(--am);background:var(--am-l);padding:4px 8px;border-radius:4px">🔨 ${l.travaux_notes.slice(0,120)}${l.travaux_notes.length>120?'…':''}</div>`:''}
+    </div>`).join('')||'<div style="color:var(--g3);font-size:12px;padding:20px">Aucun lot</div>';
+}
+
+function openLotDetail(id) {
+  const l=DB.lots.find(x=>x.id===id); if(!l) return;
+  document.getElementById('dp-title').textContent=l.num;
+  const facts=DB.factures.filter(f=>f.lot===l.num);
+  const insps=DB.inspections.filter(i=>i.lot===l.num);
+  const events=DB.calendrier.filter(e=>e.lot===l.num);
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dp-sec"><div class="dp-sec-t">Identification</div>
+      <div class="dp-row"><span class="dp-k">Actif</span><span class="dp-v">${l.actif}</span></div>
+      <div class="dp-row"><span class="dp-k">Type</span><span class="dp-v">${l.type||'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Surface</span><span class="dp-v">${l.surface||'—'} m²</span></div>
+      <div class="dp-row"><span class="dp-k">Statut</span><span class="dp-v">${badge(l.statut)}</span></div>
+      <div class="dp-row"><span class="dp-k">DPE / GES</span><span class="dp-v">${dpe(l.dpe)} ${l.ges?'GES '+l.ges:''}</span></div>
+      <div class="dp-row"><span class="dp-k">N° ADEME</span><span class="dp-v mono" style="font-size:10px">${l.ademe||'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Annexes</span><span class="dp-v">${l.annexes||'—'}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Occupant</div>
+      <div class="dp-row"><span class="dp-k">Nom</span><span class="dp-v" style="font-weight:${l.occupant?'600':'400'};color:${l.occupant?'var(--n)':'var(--g3)'}">${l.occupant||'Vacant'}</span></div>
+      <div class="dp-row"><span class="dp-k">Contact</span><span class="dp-v">${l.contact||'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Email</span><span class="dp-v">${l.email||'—'}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Compteurs</div>
+      <div class="dp-row"><span class="dp-k">PDL élec</span><span class="dp-v mono">${l.pdl||'—'}</span></div>
+      <div class="dp-row"><span class="dp-k">Eau</span><span class="dp-v mono">${l.eau||'—'}</span></div>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Factures travaux (${facts.length})</div>
+      ${facts.length?facts.map(f=>`<div class="dp-row"><span class="dp-k">${f.entreprise}</span><span class="dp-v">${fmt(f.ttc)} · ${badge(f.statut)}</span></div>`).join(''):'<div style="font-size:11px;color:var(--g3)">Aucune</div>'}
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Échéances (${events.length})</div>
+      ${events.length?events.map(e=>`<div class="dp-row"><span class="dp-k">${e.date}</span><span class="dp-v" style="font-size:10px">${e.titre}</span></div>`).join(''):'<div style="font-size:11px;color:var(--g3)">Aucune</div>'}
+    </div>
+    <div class="dp-sec"><div class="dp-sec-t">Inspections (${insps.length})</div>
+      ${insps.length?insps.map(i=>`<div class="dp-row"><span class="dp-k">${i.date} · v${i.version}</span><span class="dp-v">${i.type_label}</span></div>`).join(''):'<div style="font-size:11px;color:var(--g3)">Aucune</div>'}
+    </div>
+    ${l.travaux_notes?`<div class="dp-sec"><div class="dp-sec-t">Notes travaux</div><div style="font-size:11px;line-height:1.5">${l.travaux_notes}</div></div>`:''}
+    <button class="btn btn-r btn-sm" style="margin-top:10px;width:100%" onclick="closeDetail();nav('inspection',null);document.getElementById('ins-actif').value=DB.actifs.find(a=>a.nom==='${l.actif}')?.id||'';updateInsLots();setTimeout(()=>{document.getElementById('ins-lot').value='${l.num}';},50)">+ Inspection</button>`;
+  document.getElementById('detail-panel').classList.add('on');
+}
+
+// ═══ TRAVAUX — ARBORESCENCE PAR LOT ═════════════════
+function renderTachesTravaux() {
+  const fa=document.getElementById('tv-filter-actif')?.value||'';
+  const actifNom=fa?actifNomById(fa):'';
+
+  // Grouper : pour chaque actif → parties communes + lots
+  const structure = {};
+  DB.lots.filter(l=>l.actif&&l.travaux_notes).forEach(l=>{
+    if(actifNom&&l.actif!==actifNom) return;
+    if(!structure[l.actif]) structure[l.actif]={communs:[],lots:{}};
+    // Déterminer si c'est des communs
+    if(l.num.toLowerCase().includes('commun')||l.num.toLowerCase().includes('immeuble')) {
+      structure[l.actif].communs.push(l);
+    } else {
+      structure[l.actif].lots[l.num]=l;
+    }
+  });
+
+  // Ajouter les lots sans notes travaux mais avec factures
+  DB.factures.filter(f=>f.lot&&f.actif).forEach(f=>{
+    if(actifNom&&f.actif!==actifNom) return;
+    if(!structure[f.actif]) structure[f.actif]={communs:[],lots:{}};
+  });
+
+  const el=document.getElementById('taches-list'); if(!el) return;
+  if(!Object.keys(structure).length){el.innerHTML='<div class="card" style="color:var(--g3);font-size:12px;text-align:center;padding:20px">Aucun travaux</div>';return;}
+
+  el.innerHTML=Object.entries(structure).map(([actif,data])=>{
+    const facts=DB.factures.filter(f=>f.actif===actif&&f.statut!=='Annulé');
+    const ttcA=facts.reduce((s,f)=>s+(f.ttc||0),0);
+    const payeA=facts.reduce((s,f)=>s+(f.paye||0),0);
+    const sp=NOTION.sharepoint_actifs?.[actif]||{};
+
+    const lotBlocks = Object.entries(data.lots).map(([lotNum,l])=>{
+      const factsLot=DB.factures.filter(f=>f.lot===lotNum);
+      const ttcL=factsLot.reduce((s,f)=>s+(f.ttc||0),0);
+      return `<div style="border:1px solid var(--c2);border-radius:8px;margin-bottom:8px;overflow:hidden">
+        <div style="padding:8px 12px;background:var(--c);display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <span style="font-size:12px;font-weight:600;color:var(--rouge)">Lot immobilier : ${lotNum}</span>
+            ${l.occupant?`<span style="font-size:10px;color:var(--g3);margin-left:8px">👤 ${l.occupant}</span>`:''}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">${badge(l.statut)}${ttcL>0?`<span style="font-size:10px;color:var(--g3)">${fmtK(ttcL)}</span>`:''}
+          </div>
+        </div>
+        ${l.travaux_notes?`<div style="padding:8px 12px;font-size:11px;color:var(--g4);line-height:1.5;border-bottom:1px solid var(--c2)">${l.travaux_notes}</div>`:''}
+        ${factsLot.length?`<div style="padding:6px 12px">
+          ${factsLot.map(f=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:11px">
+            <span style="color:var(--g4)">${f.entreprise||'—'}</span>
+            <div style="display:flex;gap:6px;align-items:center"><span>${fmt(f.ttc)}</span><span onclick="cycleStatut('${f.id}')" style="cursor:pointer">${badge(f.statut)}</span></div>
+          </div>`).join('')}
+        </div>`:''}
+      </div>`;
+    }).join('');
+
+    const communsBlock = data.communs.length?`
+      <div style="border:1px solid var(--c3);border-radius:8px;margin-bottom:8px;overflow:hidden;background:var(--c)">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--c2);display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:600">🏢 Parties communes / Immeuble</span>
+        </div>
+        ${data.communs.map(l=>`<div style="padding:8px 12px"><div style="font-size:11px;font-weight:500;color:var(--n);margin-bottom:4px">${l.num}</div>${l.travaux_notes?`<div style="font-size:11px;color:var(--g4);line-height:1.5">${l.travaux_notes}</div>`:''}</div>`).join('')}
+      </div>` : '';
+
+    return `<div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-family:var(--fp);font-size:15px">${sp.ref?`<span style="font-size:11px;font-family:var(--fm);color:var(--g3)">${sp.ref}</span> `:''}${actif}</div>
+          ${sp.chemin_jo?`<div style="font-size:9px;color:var(--g3);margin-top:2px">📁 ${sp.chemin_jo.split('/').slice(-2).join('/')}</div>`:''}
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;font-weight:600">${fmtK(ttcA)}</div>
+          <div style="font-size:9px;color:var(--gr)">Payé ${fmtK(payeA)}</div>
+        </div>
+      </div>
+      ${communsBlock}
+      ${lotBlocks||'<div style="font-size:11px;color:var(--g3)">Aucun lot avec travaux</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderPlanningGantt() {
+  const items=[
+    {lot:'Bonne LOT 3',tache:'Différentiel + poignée',pct:100},
+    {lot:'MTL Cave',tache:'Étanchéité + serrurerie',pct:100},
+    {lot:'MTL 1',tache:'Rénovation élec/menuiserie',pct:30},
+    {lot:'MTL 2',tache:'Rénovation élec/peinture',pct:80},
+    {lot:'Chalon LOT 20',tache:'PAC Air/Air',pct:20},
+    {lot:'Chalon LOT 90',tache:'PAC + réfection',pct:20},
+    {lot:'Roanne LOT 24',tache:'VMC + condensation',pct:70},
+    {lot:'Croix Rousse T2 3eme',tache:'Réaménagement',pct:90},
+  ];
+  const el=document.getElementById('planning-gantt'); if(!el) return;
+  el.innerHTML=items.map(it=>{
+    const c=it.pct===100?'var(--gr)':it.pct>50?'var(--bl)':it.pct>0?'var(--am)':'var(--c3)';
+    return `<div class="gantt-row"><div class="gantt-lbl" title="${it.lot}">${it.lot}</div><div class="gantt-track"><div class="gantt-fill" style="width:${it.pct}%;background:${c};color:white">${it.pct>15?it.tache:''}</div></div><div class="gantt-pct" style="color:${c}">${it.pct}%</div></div>`;
+  }).join('');
+}
+
+// ═══ FINANCIER ══════════════════════════════════════
+function renderFinKpis() {
+  const el=document.getElementById('fin-kpis'); if(!el) return;
+  const ttc=DB.factures.reduce((s,f)=>s+(f.ttc||0),0);
+  const paye=DB.factures.reduce((s,f)=>s+(f.paye||0),0);
+  const apay=DB.factures.filter(f=>['A payer','Transmis en facturation'].includes(f.statut)).reduce((s,f)=>s+(f.a_payer||0),0);
+  const nbApay=DB.factures.filter(f=>['A payer','Transmis en facturation'].includes(f.statut)).length;
+  el.innerHTML=`
+    <div class="kpi"><div class="kpi-l">Engagé TTC</div><div class="kpi-v">${fmtK(ttc).replace(' €','')}<sub>€</sub></div><div class="kpi-s">${DB.factures.filter(f=>f.statut!=='Annulé').length} contrats</div></div>
+    <div class="kpi"><div class="kpi-l">Payé</div><div class="kpi-v gr">${fmtK(paye).replace(' €','')}<sub>€</sub></div><div class="kpi-s ok">${pct(paye,ttc)}%</div></div>
+    <div class="kpi"><div class="kpi-l">À payer</div><div class="kpi-v am">${fmtK(apay).replace(' €','')}<sub>€</sub></div><div class="kpi-s w">${nbApay} lignes</div></div>
+    <div class="kpi"><div class="kpi-l">Annulé</div><div class="kpi-v" style="color:var(--g3)">${DB.factures.filter(f=>f.statut==='Annulé').length}<sub> lignes</sub></div></div>`;
+}
+function renderDevis() {
+  renderFinKpis();renderHomeKpis();renderHomeFinActif();renderAlerts();
+  const fa=document.getElementById('fn-filter-actif')?.value||'';
+  const fs=document.getElementById('fn-filter-statut')?.value||'';
+  const nom=fa?actifNomById(fa):'';
+  let facs=DB.factures;
+  if(nom) facs=facs.filter(f=>f.actif===nom);
+  if(fs) facs=facs.filter(f=>f.statut===fs);
+  const tbody=document.getElementById('devis-tbody'); if(!tbody) return;
+  tbody.innerHTML=facs.map(f=>`<tr>
+    <td style="font-size:11px">${f.actif||'—'}</td>
+    <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.lot||'Parties communes'}</td>
+    <td>${f.entreprise||'—'}</td>
+    <td>${fmt(f.ht)}</td>
+    <td><strong>${fmt(f.ttc)}</strong></td>
+    <td>${f.avct_pct?f.avct_pct+'%':'—'}</td>
+    <td style="color:var(--gr)">${fmt(f.paye)}</td>
+    <td style="color:${(f.a_payer||0)>0?'var(--am)':'var(--g3)'}">${fmt(f.a_payer)}</td>
+    <td><span onclick="cycleStatut('${f.id}')" style="cursor:pointer;user-select:none" title="Cliquer pour changer le statut">${badge(f.statut)}</span></td>
+    <td style="font-size:10px;color:var(--g3)">${f.date||'—'}</td>
+    <td style="font-size:10px;color:var(--g3);max-width:100px;overflow:hidden;text-overflow:ellipsis">${f.commentaire||''}</td>
+  </tr>`).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--g3);padding:20px">Aucune ligne</td></tr>';
+}
+function cycleStatut(id) {
+  const f=DB.factures.find(x=>x.id===id); if(!f) return;
+  f.statut=statusNext[f.statut]||'A payer';
+  if(f.statut==='Payé'){f.paye=f.ttc||0;f.a_payer=0;}
+  else if(f.statut==='Annulé'){f.paye=0;f.a_payer=0;}
+  else if(f.statut==='A payer'){f.paye=0;f.a_payer=f.ttc||0;}
+  dbSave();renderDevis();
+}
+function renderIntervenants() {
+  const tbody=document.getElementById('int-tbody'); if(!tbody) return;
+  const map={};
+  DB.factures.filter(f=>f.entreprise&&f.statut!=='Annulé').forEach(f=>{
+    if(!map[f.entreprise]) map[f.entreprise]={nb:0,ht:0,actifs:new Set(),lots:new Set()};
+    map[f.entreprise].nb++;map[f.entreprise].ht+=(f.ht||0);
+    if(f.actif) map[f.entreprise].actifs.add(f.actif);
+    if(f.lot) map[f.entreprise].lots.add(f.lot);
+  });
+  tbody.innerHTML=Object.entries(map).sort((a,b)=>b[1].ht-a[1].ht).map(([nom,d])=>{
+    const flag=d.ht>=5000;
+    return `<tr><td><strong>${nom}</strong></td><td>${d.nb}</td><td style="${flag?'color:var(--am);font-weight:600':''}">${fmt(d.ht)}</td><td style="font-size:10px">${[...d.actifs].join(', ')||'—'}</td><td>${flag?'<span class="badge bw">⚠ AO requis</span>':'<span class="badge bv">OK</span>'}</td></tr>`;
+  }).join('');
+}
+function renderAO() {
+  const el=document.getElementById('ao-content'); if(!el) return;
+  const map={};
+  DB.factures.filter(f=>f.entreprise&&f.statut!=='Annulé').forEach(f=>{
+    if(!map[f.entreprise]) map[f.entreprise]={ht:0,nb:0};
+    map[f.entreprise].ht+=(f.ht||0);map[f.entreprise].nb++;
+  });
+  const flagged=Object.entries(map).filter(([,d])=>d.ht>=5000);
+  el.innerHTML=flagged.length?`
+    <div style="margin-bottom:12px;font-size:12px;color:var(--g4)">Prestataires dépassant 5 000€ HT cumulé → consultation AO recommandée.</div>
+    ${flagged.map(([nom,d])=>`<div class="card" style="margin-bottom:10px">
+      <div style="background:var(--am-l);border:1px solid #F3C46A;border-radius:8px;padding:8px 12px;font-size:11px;color:#7A4F0A;margin-bottom:8px">⚠ <strong>${nom}</strong> — ${fmt(d.ht)} HT cumulé (${d.nb} contrats)</div>
+      <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Grille comparatif</button><button class="btn btn-ghost btn-sm">Marquer consulté ✓</button></div>
+    </div>`).join('')}`:
+    '<div class="card" style="color:var(--g3);font-size:12px;text-align:center;padding:24px">Aucun prestataire au-dessus du seuil 5 000€ HT</div>';
+}
+function calcFacTtc(){const ht=parseFloat(document.getElementById('nf-ht')?.value)||0;const tva=parseFloat(document.getElementById('nf-tva')?.value)||0.1;const el=document.getElementById('nf-ttc');if(el)el.value=(ht*(1+tva)).toFixed(2);}
+function addFacture(){
+  const aid=document.getElementById('nf-actif')?.value;
+  const ht=parseFloat(document.getElementById('nf-ht')?.value)||0;
+  const tva=parseFloat(document.getElementById('nf-tva')?.value)||0.1;
+  const ttc=ht*(1+tva);
+  const statut=document.getElementById('nf-statut')?.value||'A payer';
+  const lot=document.getElementById('nf-lot')?.value||'';
+  const actif=actifNomById(aid);
+  const f={id:'FAC_'+Date.now(),actif,lot,entreprise:document.getElementById('nf-ent')?.value||'',ht,ttc,avct_pct:document.getElementById('nf-avct')?.value||'',paye:statut==='Payé'?ttc:0,a_payer:statut==='Payé'?0:ttc,statut,tva:(tva*100)+'%',date:document.getElementById('nf-date')?.value||'',commentaire:document.getElementById('nf-comment')?.value||''};
+  DB.factures.push(f);
+  const cumul=DB.factures.filter(x=>x.entreprise===f.entreprise&&x.statut!=='Annulé').reduce((s,x)=>s+(x.ht||0),0);
+  if(cumul>=5000) setTimeout(()=>alert('⚠ '+f.entreprise+' dépasse 5 000€ HT → AO recommandé.'),100);
+  dbSave();renderDevis();renderIntervenants();renderAO();closeModal('m-add-facture');
+}
+
+// ═══ INSPECTION ═════════════════════════════════════
+const INS_TYPES={INVEST:'INVEST',EDL_ENTREE:'EDL Entrée',TRAVAUX_P1:'Travaux Ph.1',TRAVAUX_P2:'Travaux Ph.2',COURTOISIE:'Courtoisie',POST_TRAV:'Après travaux',TECHNIQUE:'Technique ponctuelle',ESG:'ESG/Diag'};
+const mesureLimites={'hygro-air':{min:40,max:60,unit:'% HR',label:'Hygro air',outil:'BC21'},'temp-air':{min:18,max:24,unit:'°C',label:'Temp. air',outil:'BC21'},'hygro-mat':{min:0,max:18,unit:'%',label:'Hygro matériaux',outil:'BM31'},'delta-t':{min:0,max:3,unit:'°C',label:'Pont thermique ΔT',outil:'VEVOR'},'resist':{min:0,max:100,unit:'Ω',label:'Résistance terre',outil:'PCE-ECT50'},'ventil':{min:15,max:999,unit:'m³/h',label:'Débit ventilation',outil:'BA16'},'acoust':{min:0,max:45,unit:'dB',label:'Acoustique',outil:'Sonomètre'},'lux':{min:200,max:999,unit:'lux',label:'Éclairage',outil:'BF06'}};
+const insTypeMesures={INVEST:['hygro-air','temp-air','hygro-mat','delta-t','resist','ventil','acoust','lux'],EDL_ENTREE:['hygro-air','temp-air','resist','ventil'],TRAVAUX_P1:['hygro-mat','resist','ventil'],TRAVAUX_P2:['hygro-mat','resist','ventil'],COURTOISIE:[],POST_TRAV:['hygro-air','temp-air','hygro-mat','delta-t','resist','ventil','lux'],TECHNIQUE:['hygro-air','temp-air','hygro-mat','delta-t','resist','ventil','acoust','lux'],ESG:['hygro-air','temp-air','resist','ventil','lux']};
+
+function selectInsType(el,type){document.querySelectorAll('.insp-type').forEach(e=>e.classList.remove('on'));el.classList.add('on');insTypeSelected=type;renderMesuresForType(type);}
+function renderMesuresForType(type){
+  const actifs=insTypeMesures[type]||[];
+  Object.keys(mesureLimites).forEach(key=>{const wrap=document.getElementById('mesure-wrap-'+key);if(wrap)wrap.style.display=actifs.includes(key)?'flex':'none';});
+  const msg=document.getElementById('mesures-msg');if(msg)msg.style.display=(type==='COURTOISIE')?'block':'none';
+}
+function checkMesureColor(input,key){
+  const val=parseFloat(input.value);const lim=mesureLimites[key];
+  if(!lim||isNaN(val)){input.style.borderColor='';input.style.background='';return;}
+  const ok=val>=lim.min&&val<=lim.max;
+  input.style.borderColor=ok?'var(--gr)':'var(--r)';input.style.background=ok?'var(--gr-l)':'var(--r-l)';
+}
+function saveInspection(mode){
+  const aid=document.getElementById('ins-actif')?.value;
+  const lot=document.getElementById('ins-lot')?.value;
+  if(!lot){alert('Sélectionner un lot');return;}
+  const mesures={};
+  Object.keys(mesureLimites).forEach(k=>{const el=document.getElementById('m-'+k);if(el&&el.value)mesures[k]=el.value;});
+  const esgIds=['dpe','led','vmc','pmr','isol','elec','gaz','eau','tri'];
+  const esg={};esgIds.forEach(k=>{const el=document.getElementById('esg-'+k);if(el)esg[k]=el.checked;});
+  const esg_score=Math.round(Object.values(esg).filter(Boolean).length/9*100);
+  const ins={id:'INS_'+Date.now(),actif:actifNomById(aid),lot,type:insTypeSelected,type_label:INS_TYPES[insTypeSelected]||insTypeSelected,title:document.getElementById('ins-title')?.value||INS_TYPES[insTypeSelected],date:document.getElementById('ins-date')?.value||new Date().toISOString().slice(0,10),mesures,esg,esg_score,obs:document.getElementById('ins-obs')?.value||'',statut:mode==='draft'?'Brouillon':'Validé',version:DB.inspections.filter(i=>i.lot===lot&&i.type===insTypeSelected).length+1};
+  DB.inspections.unshift(ins);dbSave();
+  alert(mode==='draft'?'Brouillon sauvegardé ✓':'Inspection enregistrée ✓ (v'+ins.version+')');
+  renderHistorique();
+  Object.keys(mesureLimites).forEach(k=>{const el=document.getElementById('m-'+k);if(el){el.value='';el.style.borderColor='';el.style.background='';}});
+  document.getElementById('ins-obs').value='';document.getElementById('ins-title').value='';
+  esgIds.forEach(k=>{const el=document.getElementById('esg-'+k);if(el)el.checked=false;});
+}
+function renderHistorique(){
+  const ha=document.getElementById('hist-actif')?.value||'';
+  const hl=document.getElementById('hist-lot')?.value||'';
+  const nom=ha?actifNomById(ha):'';
+  let ins=[...DB.inspections];
+  if(nom) ins=ins.filter(i=>i.actif===nom);
+  if(hl) ins=ins.filter(i=>i.lot===hl);
+  const byLot={};ins.forEach(i=>{if(!byLot[i.lot])byLot[i.lot]=[];byLot[i.lot].push(i);});
+  const el=document.getElementById('historique-content'); if(!el) return;
+  if(!Object.keys(byLot).length){el.innerHTML='<div class="card" style="color:var(--g3);font-size:12px;text-align:center;padding:32px">Aucune inspection. Utilisez la saisie.</div>';return;}
+  el.innerHTML=Object.entries(byLot).map(([lot,items])=>`
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="card-t" style="margin-bottom:0">${lot} — ${items[0]?.actif||''}</div>
+        <button class="btn btn-ghost btn-sm" onclick="nav('inspection',null);document.querySelectorAll('#page-inspection .tab-btn')[0].click();setTimeout(()=>{document.getElementById('ins-lot').value='${lot}';},50)">+ Visite</button>
+      </div>
+      ${items.map(i=>{
+        const mVals=Object.entries(i.mesures||{}).filter(([,v])=>v);
+        return `<div style="border:1px solid var(--c2);border-radius:8px;padding:10px 14px;margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div><span style="font-weight:500;font-size:12px">${i.type_label}</span>${i.title!==i.type_label?`<span style="font-size:10px;color:var(--g3)"> · ${i.title}</span>`:''}<span style="font-size:9px;background:var(--c2);padding:1px 5px;border-radius:8px;margin-left:4px">v${i.version}</span></div>
+            <div style="display:flex;gap:4px;align-items:center"><span style="font-size:10px;color:var(--g3)">${i.date}</span>${badge(i.statut)}</div>
+          </div>
+          ${mVals.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${mVals.map(([k,v])=>{const lim=mesureLimites[k];const ok=lim?(parseFloat(v)>=lim.min&&parseFloat(v)<=lim.max):true;const col=ok?'var(--gr)':'var(--r)';return`<span style="font-size:10px;background:${ok?'var(--gr-l)':'var(--r-l)'};color:${col};padding:2px 7px;border-radius:10px">${lim?lim.label:k}: ${v}${lim?lim.unit:''}</span>`;}).join('')}</div>`:``}
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:10px;color:var(--g3);flex:1">${i.obs?i.obs.slice(0,100)+'…':''}</div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${i.esg_score?`<span style="font-size:10px;padding:2px 6px;background:var(--c2);border-radius:8px">ESG ${i.esg_score}%</span>`:''}<button class="btn btn-ghost btn-sm" onclick="editInspection('${i.id}')">Modifier</button></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+function editInspection(id){
+  const i=DB.inspections.find(x=>x.id===id);if(!i) return;
+  nav('inspection',null);
+  const saisieBtn=document.querySelector('#page-inspection .tab-btn');if(saisieBtn)switchTab('ins','saisie',saisieBtn);
+  const actif=DB.actifs.find(a=>a.nom===i.actif);
+  if(actif){document.getElementById('ins-actif').value=actif.id;updateInsLots();}
+  setTimeout(()=>{
+    document.getElementById('ins-lot').value=i.lot;document.getElementById('ins-date').value=i.date;
+    document.getElementById('ins-title').value=i.title||'';document.getElementById('ins-obs').value=i.obs||'';
+    if(i.mesures)Object.entries(i.mesures).forEach(([k,v])=>{const el=document.getElementById('m-'+k);if(el)el.value=v;});
+    if(i.esg)Object.entries(i.esg).forEach(([k,v])=>{const el=document.getElementById('esg-'+k);if(el)el.checked=v;});
+    document.querySelectorAll('.insp-type').forEach(el=>{if(el.getAttribute('onclick')?.includes(i.type))el.click();});
+  },100);
+  DB.inspections=DB.inspections.filter(x=>x.id!==id);dbSave();
+}
+function handleInsPhotos(event){
+  const preview=document.getElementById('ins-photos-preview');
+  Array.from(event.target.files).forEach(f=>{const url=URL.createObjectURL(f);const img=document.createElement('img');img.src=url;img.style.cssText='width:60px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--c3)';preview.appendChild(img);});
+}
+function updateHistLots(){
+  const ha=document.getElementById('hist-actif')?.value||'';
+  const nom=ha?actifNomById(ha):'';
+  const lots=nom?DB.lots.filter(l=>l.actif===nom):[];
+  const el=document.getElementById('hist-lot');
+  if(el)el.innerHTML='<option value="">Tous les lots</option>'+lots.map(l=>`<option>${l.num}</option>`).join('');
+  renderHistorique();
+}
+
+// ═══ CRUD ACTIF / LOT ═══════════════════════════════
+function addActif(){
+  const nom=document.getElementById('na-nom')?.value.trim();if(!nom){alert('Nom requis');return;}
+  DB.actifs.push({id:nom.replace(/[^a-zA-Z0-9]/g,'_'),nom,ville:document.getElementById('na-ville')?.value||'',dept:'',lat:parseFloat(document.getElementById('na-lat')?.value)||46,lng:parseFloat(document.getElementById('na-lng')?.value)||2,emoji:'🏠',statut:'vacant',nb_lots:0,adresse_complete:''});
+  dbSave();populateSelects();renderActifs();closeModal('m-add-actif');
+}
+function addLot(){
+  const num=document.getElementById('nl-num')?.value.trim();if(!num){alert('Numéro requis');return;}
+  const aid=document.getElementById('nl-actif')?.value;
+  DB.lots.push({id:aid+'_'+num.replace(/\s/g,'_'),actif:actifNomById(aid),num,type:document.getElementById('nl-type')?.value||'Résidentiel',statut:document.getElementById('nl-statut')?.value||'Vacant',surface:parseFloat(document.getElementById('nl-surf')?.value)||0,dpe:document.getElementById('nl-dpe')?.value||'',ademe:document.getElementById('nl-ademe')?.value||'',pdl:document.getElementById('nl-pdl')?.value||'',eau:document.getElementById('nl-eau')?.value||'',annexes:document.getElementById('nl-annexes')?.value||'',occupant:document.getElementById('nl-occ')?.value||'',contact:document.getElementById('nl-contact')?.value||'',email:'',travaux_notes:''});
+  dbSave();renderLots();closeModal('m-add-lot');
+}
+
+// ═══ DOCUMENTS + ARCHIVAGE ══════════════════════════
+function handleDocUpload(e){
+  const list=document.getElementById('docs-list');
+  Array.from(e.target.files).forEach(f=>{
+    const ext=f.name.split('.').pop().toLowerCase();
+    const em={pdf:'📄',xlsx:'📊',xls:'📊',docx:'📝',doc:'📝',jpg:'🖼',png:'🖼',jpeg:'🖼'}[ext]||'📎';
+    // Déterminer type de doc automatiquement
+    const name=f.name.toLowerCase();
+    let docType='devis';
+    if(name.includes('facture')||name.includes('fac')) docType='facture';
+    else if(name.includes('marche')||name.includes('marché')) docType='marche';
+    else if(name.includes('pv')||name.includes('reception')) docType='pv_reception';
+    else if(name.includes('os ')||name.includes('ordre')) docType='os';
+    else if(name.includes('cr ')||name.includes('compte rendu')) docType='cr_chantier';
+    else if(name.includes('diag')||name.includes('dpe')) docType='diagnostic';
+    else if(name.includes('plan')) docType='plan';
+    else if(name.includes('photo')) docType='photo';
+    else if(name.includes('bail')) docType='bail';
+    // Archiver
+    const paths=getArchivePaths(docType,'','');
+    list.insertAdjacentHTML('afterbegin',`<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid var(--c2);margin-bottom:6px"><span style="font-size:20px">${em}</span><div><div style="font-size:12px;font-weight:500">${f.name}</div><div style="font-size:10px;color:var(--g3)">${(f.size/1024).toFixed(0)} KB · Archivé</div></div></div>`);
+    showArchiveToast(f.name, paths);
+    DB.documents.push({name:f.name,size:f.size,type:ext,date:new Date().toISOString().slice(0,10),paths});
+  });
+  dbSave();
+}
+
+// ═══ EXPORT CSV ═════════════════════════════════════
+function exportExcel(){
+  let csv='\uFEFF';
+  csv+='Actif,Lot,Entreprise,HT,TTC,Avct%,Payé,À payer,Statut,Date,Commentaire\n';
+  DB.factures.forEach(f=>{csv+=[f.actif,f.lot,f.entreprise,f.ht,f.ttc,f.avct_pct,f.paye,f.a_payer,f.statut,f.date,(f.commentaire||'').replace(/,/g,';')].map(v=>`"${v||''}"`).join(',')+'\n';});
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='JuneREIM_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+// ═══ MODALS ═════════════════════════════════════════
+function openModal(id){document.getElementById(id)?.classList.add('on');}
+function closeModal(id){document.getElementById(id)?.classList.remove('on');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-bg'))closeModal(e.target.id);});
+
+</script>
+</body>
+</html>
